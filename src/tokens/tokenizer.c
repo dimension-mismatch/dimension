@@ -6,6 +6,9 @@
 #include <tokens/tokenizer.h>
 #include <hash_table/hash_table.h>
 
+const int keyword_count = 9;
+const char* keywords[] = {"type","is",  "has","oneof", "fn", "makes", "does", "priority", "return"};
+
 bool is_numeric(char c){
   return '0' <= c && c <= '9';
 }
@@ -18,6 +21,26 @@ bool is_whitespace(char c){
   return (c == '\t' || c == '\n' || c == ' ');
 }
 
+bool is_defined_symbol(char c){
+  switch(c){
+    case '(':
+    case ')':
+    case '[':
+    case ']':
+    case '{':
+    case '}':
+    case ':':
+    case ',':
+    case '~':
+    case ';':
+    case '\'':
+    case '\"':
+      return true;
+    default:
+      return false;
+    
+  }
+}
 void token_init(token_t* token){
   token->length = 0;
   token->content = malloc(sizeof(char));
@@ -41,12 +64,10 @@ void pop_char(token_t* token){
 }
 
 void destroy_token(token_t* token){
-  if(token->length > 0){
-    token->length = 0;
-    free(token->content);
-    token->content = NULL;
-  }
+  free(token->content);
+  token->content = NULL;
 }
+
 
 void parse_numeric_value(token_t* token){
   numeric_literal_t* n = &token->number;
@@ -112,80 +133,90 @@ void parse_numeric_value(token_t* token){
 }
 
 
-void print_token(token_t* token){
-  printf("%s", token->content);
-}
-
 void print_token_with_info(token_t* token){
-  printf("@(%d, %d): ", token->line, token->col);
-    switch(token->type){
-      case TK_NUMERIC:
-        printf(MAGENTA "NUMERIC     " RESET_COLOR);
-        break;
-      case TK_IDENTIFIER:
-        printf(CYAN "IDENTIFIER  "   RESET_COLOR);
-        break;
-      case TK_BLOCK:
-      case TK_TYPE:
-      case TK_VECTOR:
-        printf(YELLOW "CONTAINER   " RESET_COLOR);
-        break;
-      case TK_DECL:
-        printf(BLUE "DECLARATION " RESET_COLOR);
-        break;
-      case TK_KEYWORD:
-        printf(RED "KEYWORD     " RESET_COLOR);
-        break;
-      case TK_IR:
-        printf(BLACK "IR          " RESET_COLOR);
-        break;
-      case TK_CHAR :
-        printf(GREEN "CHAR        " RESET_COLOR);
-        break;
-      case TK_STRING:
-        printf(GREEN "STRING        " RESET_COLOR);
-        break;
-      case TK_FORCE_EXP_END:
-        printf(BLACK "COMMA       " RESET_COLOR);
-        break;
-      case TK_ENDLINE:
-        printf(BLACK "SEMICOLON       " RESET_COLOR);
-        break;
-      default:
-        printf("NONE        ");
-    }
-    printf(" content: ");
-    print_token(token);
-    if(token->type == TK_NUMERIC){
-      printf(GREEN " 0x%lx" RESET_COLOR, token->number.int_literal);
-    }
-    printf("\n");
+  printf("@(%d, %d): ", token->pos.line, token->pos.col);
+  print_token(token);
+}
+
+void print_token(token_t* token){
+  switch(token->type){
+    case TK_NUMERIC:
+      if(token->number.type >= NUM_FLOAT){
+        printf(MAGENTA "%lf" RESET_COLOR, token->number.float_literal);
+      }
+      else{
+        printf(MAGENTA "%lx" RESET_COLOR, token->number.int_literal);
+      }
+      
+      break;
+    case TK_IDENTIFIER:
+      printf(CYAN "%s"   RESET_COLOR, token->content);
+      break;
+    case TK_BLOCK:
+      printf(YELLOW);
+      printf(token->is_open ? "{" : "}");
+      printf(RESET_COLOR);
+      break;
+    case TK_TYPE:
+      printf(YELLOW);
+      printf(token->is_open ? "[" : "]");
+      printf(RESET_COLOR);
+      break;
+    case TK_VECTOR:
+      printf(YELLOW);
+      printf(token->is_open ? "(" : ")");
+      printf(RESET_COLOR);
+      break;
+    case TK_DECL:
+      printf(BLUE);
+      for(int i = 0; i <= token->decl_const_lvl; i++){ printf(":");}
+      printf(RESET_COLOR);
+      break;
+    case TK_KEYWORD:
+      printf(RED "%s" RESET_COLOR, keywords[token->keyword_id]);
+      break;
+    case TK_IR:
+      printf(BLACK "~" RESET_COLOR);
+      break;
+    case TK_CHAR :
+      printf(GREEN "\'%s\'" RESET_COLOR, token->content);
+      break;
+    case TK_STRING:
+      printf(GREEN "\"%s\"" RESET_COLOR, token->content);
+      break;
+    case TK_FORCE_EXP_END:
+      printf(BLACK "," RESET_COLOR);
+      break;
+    case TK_ENDLINE:
+      printf(BLACK ";" RESET_COLOR);
+      break;
+    default:
+      printf("NONE        ");
+  }
 }
 
 
-void tokenizer_init(tokenizer_t* tokenizer, FILE* file){
-  tokenizer->col = 0;
-  tokenizer->line = 1;
-  tokenizer->file = file;
-  //Creating a table to look up keywords
-  int keyword_count = 9;
-  const char* keywords[] = {"type","is",  "has","oneof", "fn", "makes", "does", "priority", "return"};
-  init_hash_table_from_array(&tokenizer->keyword_table, keywords, keyword_count);
-}
+
 
 
 void tokenizer_destroy(tokenizer_t* tokenizer){
   destroy_hash_table(&tokenizer->keyword_table);
+  for(int i = 0; i < TOKEN_BUFFER_SIZE; i++){
+    destroy_token(tokenizer->buffer + i);
+  }
+  free(tokenizer->buffer);
+  tokenizer->buffer = NULL;
 }
 
 bool next_char(char* ch, tokenizer_t* tkzr){
   *ch = fgetc(tkzr->file);
-  tkzr->col++;
+  tkzr->pos.col++;
+  tkzr->pos.offset++;
   return *ch != EOF;
 }
 
 void undo_char(char ch, tokenizer_t* tkzr){
-  tkzr->col--;
+  tkzr->pos.col--;
   ungetc(ch, tkzr->file);
 }
 
@@ -193,8 +224,8 @@ char consume_whitespace(tokenizer_t* tkzr){
   char ch;
   while(next_char(&ch, tkzr)){
     if(ch == '\n'){
-      tkzr->col = 0;
-      tkzr->line++;
+      tkzr->pos.col = 0;
+      tkzr->pos.line++;
     }
     if(!is_whitespace(ch)){
       return ch;
@@ -266,6 +297,7 @@ void finish_declaration_token(token_t* token, tokenizer_t* tkzr){
     if(token->length > 2){
       break;
     }
+    token->decl_const_lvl++;
     push_char(token, ch);
   }
   undo_char(ch, tkzr);
@@ -281,7 +313,7 @@ void finish_identifier_token(token_t* token, tokenizer_t* tkzr){
 
 void finish_symbolic_token(token_t* token, tokenizer_t* tkzr){
   char ch;
-  while(next_char(&ch, tkzr) && !is_whitespace(ch) && !is_alphanumeric(ch)){
+  while(next_char(&ch, tkzr) && !is_whitespace(ch) && !is_alphanumeric(ch) && !is_defined_symbol(ch)){
     push_char(token, ch);
   }
   undo_char(ch, tkzr);
@@ -303,12 +335,10 @@ void finish_char(token_t* token, tokenizer_t* tkzr){
 
 
 void read_token(token_t* token, tokenizer_t* tkzr){
-
   *token = (token_t){.length = 0, .content = NULL, .type = TK_NONE};
 
   char ch = consume_whitespace(tkzr);
-  token->line = tkzr->line;
-  token->col = tkzr->col;
+  token->pos = tkzr->pos;
   if(ch == EOF){
     token->type = TK_NONE;
     return;
@@ -323,6 +353,7 @@ void read_token(token_t* token, tokenizer_t* tkzr){
     token->number.type = NUM_DECIMAL_INT;
     finish_numeric_token(token, tkzr);
     parse_numeric_value(token);
+    destroy_token(token);
     return;
   }
   
@@ -371,13 +402,70 @@ void read_token(token_t* token, tokenizer_t* tkzr){
     case '\'':
       token->type = TK_CHAR;
       finish_char(token, tkzr);
-      break;
+      return;
     case '\"':
       token->type = TK_STRING;
       finish_string(token, tkzr);
-      break;
+      return;
     default:
       token->is_symbolic_identifier = true;
       finish_symbolic_token(token, tkzr);
+      return;
   }
+}
+
+void add_token(tokenizer_t* tkzr){
+  if(tkzr->buffer_length == TOKEN_BUFFER_SIZE){
+    printf("queue at capacity\n");
+    return;
+  }
+  tkzr->buffer_length++;
+
+  read_token(tkzr->buffer + tkzr->buffer_back, tkzr);
+  tkzr->buffer_back = (tkzr->buffer_back + 1 == TOKEN_BUFFER_SIZE) ? 0 : tkzr->buffer_back + 1;
+}
+
+void take_token(tokenizer_t* tkzr){
+  if(tkzr->buffer_length == 0) return;
+  tkzr->buffer_length--;
+  destroy_token(tkzr->buffer + tkzr->buffer_front);
+
+  tkzr->buffer_front++;
+  if(tkzr->buffer_front == TOKEN_BUFFER_SIZE) tkzr->buffer_front = 0;
+}
+
+
+void tokenizer_init(tokenizer_t* tokenizer, FILE* file){
+  tokenizer->pos = (position_t){.col = 0, .line = 1, .offset = 0};
+  tokenizer->file = file;
+  tokenizer->buffer = calloc(TOKEN_BUFFER_SIZE, sizeof(token_t));
+
+  tokenizer->buffer_front = 0;
+  tokenizer->buffer_back = 0;
+  tokenizer->buffer_length = 0;
+
+  //Creating a table to look up keywords
+  init_hash_table_from_array(&tokenizer->keyword_table, keywords, keyword_count);
+
+  for(int i = 0; i < TOKEN_BUFFER_SIZE; i++){
+    add_token(tokenizer);
+  }
+}
+
+token_t* current_token(tokenizer_t* tkzr){
+  return tkzr->buffer + tkzr->buffer_front;
+}
+
+token_t* next_token(tokenizer_t* tkzr){
+  take_token(tkzr);
+  add_token(tkzr);
+  return current_token(tkzr);
+}
+
+token_t* lookahead_token(tokenizer_t* tkzr, int lookahead){
+  return tkzr->buffer + (tkzr->buffer_front + lookahead) % TOKEN_BUFFER_SIZE;
+}
+
+bool is_asterisk(token_t* token){
+  return token->length == 1 && token->type == TK_IDENTIFIER && token->content[0] == '*';
 }

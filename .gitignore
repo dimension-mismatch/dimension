@@ -2,6 +2,14 @@
 
 dmsn
 
+hashtest
+
+memory_test
+
+sequencetest
+
+tokentest
+
 .DS_store
 
 test

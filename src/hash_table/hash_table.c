@@ -14,7 +14,7 @@
 #define TOMBSTONE 1
 
 bool is_occupied(struct hash_entry entry){
-  return (bool)entry.hash;
+  return entry.hash != 0;
 }
 
 bool has_value(struct hash_entry entry){
@@ -29,24 +29,54 @@ int dec_index(int i, int length){
   return ((i == 0)? length : i) - 1;
 }
 
-hash_t hash_string(const char* input){
-  hash_t h = FNV_OFFSET;
-  int done = 0;
+void hash_push_int(hash_t* hash, uint64_t data){
+  *hash = *hash ^ data;
+  *hash *= FNV_PRIME;
+}
+
+void hash_push_string(hash_t* hash, const char* str){
+  bool done = false;
   while(!done){
     hash_t next_chunk = 0;
     for(int i = 0; i < 8; i++){
-      if(*input == '\0'){
-        done = 1;
+      if(*str == '\0'){
+        done = true;
         break;
       }
-      next_chunk = (next_chunk << 8) | *input;
-      input++;
+      next_chunk = (next_chunk << 8) | *str;
+      str++;
     }
-    h = h ^ next_chunk;
-    h *= FNV_PRIME;
-
+    hash_push_int(hash, next_chunk);
   }
+}
+
+hash_t hash_string(const char* input){
+  hash_t h = FNV_OFFSET;
+  hash_push_string(&h, input);
   return (h < 2)? 2 : h;
+}
+
+void hash_init(hash_t* hash){
+  *hash = FNV_OFFSET;
+}
+
+
+
+
+void hash_push_data(hash_t* hash, const void* data, size_t bytes){
+  uint64_t* dp = (uint64_t*)data;
+  for(int i = 0; i < bytes / 8; i++, dp++){
+    hash_push_int(hash, *dp);
+  }
+  
+  if(bytes % 8 != 0){
+    uint64_t extra = 0;
+    uint8_t* dp2 = (uint8_t*)dp;
+    for(int i = 0; i < bytes % 8; i++, dp2++){
+      extra = (extra << 8) | *dp2;
+    }
+    hash_push_int(hash, extra);
+  }
 }
 
 uint64_t hash_int(int input){
@@ -145,6 +175,7 @@ void remove_key_value(hash_table_t *table, const char *key){
     if(hash == entry.hash && !strcmp(key, entry.key)){
       free(entry.key);
       clear_entry(table, i);
+      break;
     }
     i = inc_index(i, table->array_size);
   }
@@ -153,6 +184,7 @@ void remove_key_value(hash_table_t *table, const char *key){
 
 
 int* get_value_from_key(hash_table_t* table, const char* key){
+  if(table->array_size == 0) return NULL;
   hash_t hash = hash_string(key);
   int i = hash % table->array_size;
   struct hash_entry entry;
@@ -211,12 +243,14 @@ void remove_int_value(int_hash_table_t *table, int key){
   while(is_occupied(entry = table->array[i])){
     if(key == entry.int_key){
       clear_entry(table, i);
+      break;
     }
     i = inc_index(i, table->array_size);
   }
 }
 
 int *get_value_from_int(int_hash_table_t *table, int key){
+  if(table->array_size == 0) return NULL;
   hash_t hash = hash_int(key);
   int i = hash % table->array_size;
   struct hash_entry entry;

@@ -3,6 +3,14 @@
 #include <stdio.h>
 #include <hash_table/hash_table.h>
 
+#define TOKEN_BUFFER_SIZE 10
+
+typedef struct{
+    int line;
+    int col;
+    int offset;
+}position_t;
+
 typedef enum{
   TK_NONE,
   TK_NUMERIC,
@@ -45,8 +53,7 @@ typedef struct numeric_literal{
 }numeric_literal_t;
 
 typedef struct token{
-  int line;
-  int col;
+  position_t pos;
   int length;
   token_type_t type;
   char* content;
@@ -59,21 +66,34 @@ typedef struct token{
   };
 }token_t;
 
+
+
 typedef struct{
-    FILE* file;
-    int line;
-    int col;
-    hash_table_t keyword_table;
+  FILE* file;
+  hash_table_t keyword_table;
+  position_t pos;
+  token_t* buffer;
+  int buffer_front;
+  int buffer_back;
+  int buffer_length;
 }tokenizer_t;
 
 void tokenizer_init(tokenizer_t* tokenizer, FILE* file);
+
+
 
 void print_token_with_info(token_t* token);
 
 void print_token(token_t* token);
 
-void read_token(token_t* token, tokenizer_t* tkzr);
+token_t* current_token(tokenizer_t* tkzr);
+
+token_t* next_token(tokenizer_t* tkzr);
+
+token_t* lookahead_token(tokenizer_t* tkzr, int lookahead);
 
 void destroy_token(token_t* token);
 
 void tokenizer_destroy(tokenizer_t* tokenizer);
+
+bool is_asterisk(token_t* token);

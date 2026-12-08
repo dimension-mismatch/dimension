@@ -1,17 +1,14 @@
 #pragma once
 
 #include <constructs.h>
-#include "tokenizer.h"
-#include "token_cursor.h"
+#include <sequence.h>
+#include <pattern_sequence.h>
+#include <context.h>
 
-typedef struct expression_array{
-  struct expression_array* prev;
-  expression_t exp;
-  int tk_begin;
-  int tk_end;
-  struct expression_array* next;
-}expression_array_t;
 
-void print_expression_array(expression_array_t *array);
 
-bool build_expression(pattern_trie_t *trie, expression_array_t *array, expression_t* result, bool allow_vectors, error_manager_t* errors);
+
+void build_expression(sequence_t* sequence, pattern_trie_t* fn_trie, expression_t* result, type_identifier_t* return_type);
+void build_type_id(sequence_t* sequence, pattern_trie_t* type_trie, type_identifier_t* result);
+
+void build_pattern_type(p_sequence_t* sequence, pattern_trie_t* type_trie, pattern_type_t* result);

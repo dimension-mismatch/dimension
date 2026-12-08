@@ -2,12 +2,16 @@
 
 #include <colors.h>
 #include <construct_utils.h>
+#include <printing.h>
 
 #include <stdio.h>
 #include <stdlib.h>
 
-error_manager_t error_manager_init(token_array_t* tokens){
-  error_manager_t new = {0, NULL, 0, NULL, tokens};
+void error_manager_init(error_manager_t* new){
+  new->err_id_count = 0;
+  new->error_count = 0;
+  new->errors = NULL;
+  new->index = NULL;
   FILE* file = fopen("src/error_handling/dmsn_errors.txt", "r");
   if(file == NULL){
     printf(RED BOLD "Failed to load error handling\n" RESET_COLOR);
@@ -20,19 +24,18 @@ error_manager_t error_manager_init(token_array_t* tokens){
   while((c = fgetc(file)) != EOF){
     i++;
     if(newline && c == '~'){
-      new.err_id_count++;
-      new.index = realloc(new.index, new.err_id_count * sizeof(int));
-      new.index[new.err_id_count - 1] = i;
+      new->err_id_count++;
+      new->index = realloc(new->index, new->err_id_count * sizeof(int));
+      new->index[new->err_id_count - 1] = i;
     }
     newline = (c == '\n');
   }
-  return new;
 }
 
-void throw_error(error_manager_t* errors, int error_num, int token_idx){
+void throw_error(error_manager_t* errors, int error_num, position_t pos){
   errors->error_count++;
   errors->errors = realloc(errors->errors, errors->error_count * sizeof(error_t));
-  error_t err = {error_num, 0, NULL, token_idx};
+  error_t err = {error_num, 0, NULL, pos};
   errors->errors[errors->error_count - 1] = err;
 }
 
@@ -65,9 +68,9 @@ void err_function_arg(error_manager_t* errors, int fn_id){
 }
 
 
-void print_error(FILE* error_src_txt, error_manager_t* manager, int error){
+void print_error(FILE* error_src_txt, error_manager_t* manager, int error, context_t* context){
   error_t err = manager->errors[error];
-  token_t token = manager->tokens->tokens[err.token_idx];
+  token_t token;
   fseek(error_src_txt, manager->index[err.err_num], SEEK_SET);
   char c;
   printf(RED BOLD);
@@ -79,7 +82,7 @@ void print_error(FILE* error_src_txt, error_manager_t* manager, int error){
   int arg_i = 0;
   while((c = fgetc(error_src_txt)) != '\n' && c != EOF){
     if(c == '@'){
-      printf("at " BLUE "(Line " BOLD "%d" UNBOLD ", Col" BOLD " %d" UNBOLD " #%d):\n        " RESET_COLOR, token.line_number, token.start_pos, err.token_idx);
+      printf("at " BLUE "(Line " BOLD "%d" UNBOLD ", Col" BOLD " %d" UNBOLD " #%d):\n        " RESET_COLOR, err.pos.line, err.pos.col, err.pos.offset);
     }
     else if(c == '\''){
       in_quote = 1 - in_quote;
@@ -99,7 +102,7 @@ void print_error(FILE* error_src_txt, error_manager_t* manager, int error){
       if (c == 't'){
         error_arg_t arg = err.arg_v[arg_i];
         if(arg.type == ERR_TYPE){
-          print_type_identifier(arg.type_id);
+          print_type_identifier(arg.type_id, context);
         }
         arg_i++;
       }
@@ -113,7 +116,7 @@ void print_error(FILE* error_src_txt, error_manager_t* manager, int error){
   printf("\n\n");
 }
 
-void error_printout(error_manager_t* manager){
+void error_printout(error_manager_t* manager, context_t* context){
   if(manager->error_count == 0){
     printf(GREEN BOLD "Compile Successful! :)\n" RESET_COLOR);
     return;
@@ -129,7 +132,7 @@ void error_printout(error_manager_t* manager){
   
   for(int i = 0; i < manager->error_count; i++){
     printf(WHITE BOLD "(%d/%d) : " RESET_COLOR, i + 1, manager->error_count);
-    print_error(error_src_txt, manager, i);
+    print_error(error_src_txt, manager, i, context);
   }
 }
 void destroy_error(error_t* error){

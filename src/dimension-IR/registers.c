@@ -2,18 +2,18 @@
 
 #include <stdlib.h>
 
-register_file_t register_file_init(){
-  register_file_t rf = {.count = 0, .name_table = init_hash_table(67, 0.9), .argument_count = 0};
-  return rf;
+void register_file_init(register_file_t* rf){
+  rf->count = 0;
+  init_hash_table(&rf->name_table);
+  rf->argument_count = 0;
 }
 
-void register_file_push(register_file_t *rf)
-{
+void register_file_push(register_file_t *rf){
   rf->count++;
 }
 
 void register_file_push_named(register_file_t *rf, char *name){
-  push_key_value(&rf->name_table, name, rf->count);
+  hash_key_value(&rf->name_table, name, rf->count);
   register_file_push(rf);
 }
 

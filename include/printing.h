@@ -1,6 +1,7 @@
 #pragma once
 #include <constructs.h>
 #include <context.h>
+#include <hash_table/pattern_trie.h>
 
 void print_block(block_t* block, context_t* context);
 void print_expression(expression_t* exp, context_t* context);
@@ -16,3 +17,9 @@ void print_pattern_variable(pattern_variable_t* pvar, context_t* context);
 void print_pattern_entry(pattern_entry_t* pentry, context_t* context);
 void print_pattern(pattern_t* pattern, context_t* context);
 void print_function_definition(function_definition_t* fn_def, context_t* context);
+
+
+
+void print_trie_match_result(trie_match_result_t* result, context_t* context);
+void print_pattern_trie(pattern_trie_t* record, context_t* context);
+void print_trie_starting_at_node(pattern_trie_node_t *node, context_t* context);

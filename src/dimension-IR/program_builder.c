@@ -6,9 +6,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-program_t program_init(){
-  program_t program = {.registers = register_file_init(), .root = {.length = 0, .instructions = NULL, .multiplier = literal_ir_value(1)}};
-  return program;
+void program_init(program_t* program){
+  program->root = (ir_block_t){.length = 0, .instructions = NULL, .multiplier = literal_ir_value(1)};
+  register_file_init(&program->registers);
 }
 
 void program_append_instruction(program_t *program, uint8_t opcode, ir_value_t arg1, ir_value_t arg2, uint16_t dest_reg){

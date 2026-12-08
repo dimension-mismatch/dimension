@@ -3,7 +3,7 @@
 #include "hash_table.h"
 
 #include <constructs.h>
-#include <stdbool.h>
+
 
 typedef enum{
   MATCH_TYPE,
@@ -14,10 +14,11 @@ typedef enum{
 
 
 
-typedef struct possible_type_matches{
-  int num_possibilities;
-  int* possible_matches;
-}possible_type_matches_t;
+typedef struct type_lookup{
+  int count;
+  int* match_ids;
+}type_lookup_t;
+
 
 typedef struct pattern_trie_node{
   pattern_entry_t pattern;
@@ -31,8 +32,8 @@ typedef struct pattern_trie_node{
   
   int max_child_priority;
 
-  int num_matches;
-  possible_type_matches_t* type_matches;
+  int lookup_count;
+  type_lookup_t* lookups;
 }pattern_trie_node_t;
 
 typedef struct{
@@ -56,11 +57,10 @@ typedef struct{
   int* scopes;
 }pattern_trie_t;
 
-bool test_pattern_type(pattern_type_t *test, type_identifier_t *subject);
 
 trie_match_result_t* pattern_trie_validate_pattern(pattern_trie_t* trie, pattern_t* pattern);
 
-pattern_trie_t pattern_trie_init();
+void pattern_trie_init(pattern_trie_t* trie);
 
 void pattern_trie_push_type(pattern_trie_t* trie,  type_declaration_t* type);
 
@@ -68,16 +68,24 @@ void pattern_trie_push_function(pattern_trie_t* trie, function_definition_t* fn)
 
 void pattern_trie_push_variable(pattern_trie_t* trie, variable_declaration_t* var);
 
+pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, char* identifier);
+
+pattern_trie_node_t* pattern_trie_node_match_type_identifier(pattern_trie_node_t* node, type_identifier_t* typeid);
+
+pattern_trie_node_t* pattern_trie_node_match_expression(pattern_trie_node_t* node, type_identifier_t* return_type, const_lvl_t const_lvl);
+
+pattern_trie_node_t* pattern_trie_node_match_pattern_type(pattern_trie_node_t* node, pattern_type_t* ptype);
+
+pattern_trie_node_t* pattern_trie_node_match_pattern_variable(pattern_trie_node_t* node, pattern_type_t* var_type);
+
+pattern_trie_node_t* pattern_trie_node_match_pattern_value(pattern_trie_node_t* node, pattern_value_t* pval, pattern_type_t* return_type);
 
 void destroy_pattern_trie(pattern_trie_t* trie);
 
-void print_trie_match_result(trie_match_result_t* result);
-
-void print_pattern_trie(pattern_trie_t* record);
-
-void print_trie_starting_at_node(pattern_trie_node_t *node);
 
 void pattern_trie_scope_in(pattern_trie_t* trie);
 
 void pattern_trie_scope_out(pattern_trie_t* trie);
+
+int pattern_trie_current_scope(pattern_trie_t* trie);
 

@@ -1,22 +1,13 @@
 #pragma once
 #include <constructs.h>
 
-void print_block(block_t* block);
-void print_expression(expression_t* exp);
-void print_dimension_array(dimension_array_t* array);
-void print_type_argument(type_argument_t *arg);
-void print_type_entry(type_entry_t* entry);
-void print_type_identifier(type_identifier_t *type);
-void print_type_declaration(type_declaration_t* typedec);
-void print_variable_declaration(variable_declaration_t* vardec);
-void print_pattern_value(pattern_value_t* pval);
-void print_pattern_dimension_array(pattern_dimension_array_t* array);
-void print_pattern_type(pattern_type_t* ptype);
-void print_pattern_variable(pattern_variable_t* pvar);
-void print_pattern_entry(pattern_entry_t* pentry);
-void print_pattern(pattern_t* pattern);
-void print_function_definition(function_definition_t* fn_def);
-
+#define DESTROY_ARRAY(OBJ, COUNT_FIELD, ARRAY_FIELD, TYPE) \
+for(int i = 0; i < OBJ->COUNT_FIELD; i++){ \
+  destroy_ ## TYPE(OBJ->ARRAY_FIELD + i); \
+}\
+free(OBJ->ARRAY_FIELD);\
+OBJ->ARRAY_FIELD = NULL;\
+OBJ->COUNT_FIELD = 0;\
 
 void destroy_block(block_t* block);
 void destroy_expression(expression_t* exp);
@@ -48,10 +39,12 @@ void copy_pattern_entry(pattern_entry_t* new, pattern_entry_t* pentry);
 void copy_pattern(pattern_t* new, pattern_t* pattern);
 void copy_function_definition(function_definition_t* new, function_definition_t* fn_def);
 
-void add_dimension(dimension_array_t *array, expression_t exp);
+expression_t* add_dimension(dimension_array_t* array);
 
 pattern_value_t *add_pattern_dimension(pattern_dimension_array_t *array);
 
-void pattern_push_entry(pattern_t *pattern, pattern_entry_t entry);
+pattern_entry_t* add_pattern_entry(pattern_t* pattern);
 
-bool compatible_const_levels(const_lvl_t slot, const_lvl_t input);
+type_entry_t* add_vector_component(type_entry_t* entry);
+
+expression_t* add_line(block_t* block);

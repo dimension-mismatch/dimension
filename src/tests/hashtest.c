@@ -52,6 +52,19 @@ int main(){
         printf("8 not in hash table \n");
     }
 
+    uint8_t test_array[10] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    hash_t hash;
+    hash_init(&hash);
+    
+
+    hash_push_data(&hash, test_array, sizeof(test_array));
+    printf("hash: %lx\n", hash);
+
     destroy_hash_table(&table);
     destroy_int_hash_table(&int_table);
+
+
+
+    
+
 }

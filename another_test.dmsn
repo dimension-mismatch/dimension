@@ -18,3 +18,9 @@ fn (a ::: [i]) + (b ::: [i]) makes [i] does {~
 
 //test_int + test_int + test_int;
 
+
+
+fn do_thing(a :: 2[i]) makes ([i], [Suit])
+
+(b : [i], s : [Suit]) = do_thing((4,5))
+

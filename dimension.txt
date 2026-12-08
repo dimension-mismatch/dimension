@@ -155,3 +155,28 @@ U+256x	╠	╡	╢	╣	╤	╥	╦	╧	╨	╩	╪	╫	╬	╭	╮
 ╠═╦╦╩╩═╩═╣╠═══╣ 
 ║ ║║ ═══ ║║ ║ ║
 ╚═╝╚═════╝╚═╩═╝
+
+[i] (2) |-> + (0) -> [i] (0)
+        |
+        |-> - (0) -> [i] (0)
+        |
+        |-> * (1) -> [i] (1)
+        |
+        |-> / (1) -> [i] (1)
+        |
+        |-> ^ (2) -> [i] (2)
+
+  
+1 + 3 ^ 2 * 4 - 3
+                    (2)
+1 +   9   * 4 - 3
+                    (1)
+1 +    36     - 3
+                    (0)
+   37         - 3
+
+          34
+
+type [Priority] is oneof (Arithemetic : oneof (Exponent MultDiv AddSub), Comparison, Logic : oneof (And Or ))
+
+priority Comparison

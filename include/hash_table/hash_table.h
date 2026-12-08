@@ -1,6 +1,7 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 
 typedef uint64_t hash_t;
 
@@ -25,7 +26,12 @@ typedef hash_table_t int_hash_table_t;
 
 
 
-hash_t hash_string(const char* input);
+
+void hash_init(hash_t* hash);
+void hash_push_int(hash_t* hash, uint64_t data);
+void hash_push_data(hash_t* hash, const void* data, size_t bytes);
+void hash_push_string(hash_t* hash, const char* str);
+
 
 void init_hash_table(hash_table_t* table);
 

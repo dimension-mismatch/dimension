@@ -1,6 +1,6 @@
 #include <ir_constructs.h>
 
-program_t program_init();
+void program_init(program_t* program);
 
 void program_append_instruction(program_t* program, uint8_t opcode, ir_value_t arg1, ir_value_t arg2, uint16_t dest_reg);
 

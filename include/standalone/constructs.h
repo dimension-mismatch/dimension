@@ -1,5 +1,5 @@
 #pragma once
-#include "tokenizer.h"
+#include <tokens/tokenizer.h>
 #include <ir_constructs.h>
 #include <stdbool.h>
 
@@ -11,12 +11,10 @@ struct type_argument;
 struct pattern_variable;
 
 typedef enum expression_type{
-  EXP_TYPE_LITERAL,
   EXP_FUNCTION_CALL,
   EXP_VALUE_LITERAL,
   EXP_VECTOR,
   EXP_READ_VAR,
-  EXP_RAW_TOKEN,
 }expression_type_t;
 
 typedef enum value_type{
@@ -33,41 +31,34 @@ typedef enum constant_level{
   CL_SUPERCONST,
 }const_lvl_t;
 
-typedef struct datum{
-  uint16_t size;
-  uint8_t* data;
-}datum_t;
-
 typedef struct expression{
+  hash_t hash;
   expression_type_t type;
-  struct type_identifier* return_type;
   const_lvl_t const_lvl;
   union{
     struct {
-      int num_params;
-      struct expression* params;
-      int fn_id;
+      uint16_t fn_id;
+      uint8_t exp_count;
+      uint8_t type_count;
+      struct expression* exp_args;
+      struct type_identifier* type_args;
     } function_call;
-    struct type_identifier* type_literal;
     struct{
       value_type_t type;
       union{
-        int i;
-        unsigned int u;
-        float f;
+        int64_t i;
+        uint64_t u;
+        double f;
         char c;
         char* s;
-        datum_t datum;
       };
     } value_literal;
     struct{
-      int num_params;
-      struct expression* params;
+      int component_count;
+      struct expression* components;
     } vector;
     int read_var_id;
-    token_t raw_token;
   };
-
 }expression_t;
 
 typedef struct block{
@@ -80,30 +71,30 @@ typedef struct dimension_array{
   expression_t* dimensions;
 }dimension_array_t;
 
-typedef enum type_argument_type{
-  TYPEARG_SUBTYPE,
-  TYPEARG_PARAM_EXP,
-}type_argument_type_t;
-
-typedef struct type_argument{
-  type_argument_type_t type;
-  union{
-    struct type_identifier* subtype;
-    expression_t* exp;
-  };
-}type_argument_t;
+typedef enum{
+  TYPE_ID_RAW_BITS,
+  TYPE_ID_VECTOR,
+  TYPE_ID_CALL
+}type_id_type;
 
 typedef struct type_identifier{
-  int type_id;
+  hash_t hash;
   dimension_array_t dimensions;
+  type_id_type type;
   union{
+    expression_t size; //Raw bits
     struct{
-      int num_params;
-      type_argument_t* params;
-    };
-    uint64_t size;
+      uint16_t type_id;
+      uint8_t exp_count;
+      uint8_t type_count;
+      expression_t* exp_args;
+      struct type_identifier* type_args;
+    }; //call to existing type
+    struct{
+      int component_count;
+      struct type_identifier* components;
+    }; //vector type
   };
-  
 }type_identifier_t;
 
 typedef struct variable_declaration{
@@ -113,13 +104,78 @@ typedef struct variable_declaration{
   type;
 }variable_declaration_t;
 
+
+
+typedef struct pattern_dimension_array{
+  unsigned int dimension_count;
+  struct pattern_value* dimensions;
+}pattern_dimension_array_t;
+
+typedef struct pattern_type{
+  bool is_param;
+  type_id_type type;
+  union{
+    struct pattern_value* size; //Raw bits
+    struct{
+      uint16_t type_id;
+      uint8_t exp_count;
+      uint8_t type_count;
+      struct pattern_value* exp_args;
+      struct pattern_type* type_args;
+    }; //call to existing type
+    struct{
+      int component_count;
+      struct pattern_type* components;
+    }; //vector type
+  };
+  pattern_dimension_array_t dimensions;
+}pattern_type_t;
+
+typedef struct pattern_variable{
+  const_lvl_t constant_lvl;
+  pattern_type_t type;
+}pattern_variable_t;
+
+
+typedef struct pattern_value{
+  bool is_param;
+  union{
+    expression_t base_value;
+    struct pattern_variable param;
+  };
+}pattern_value_t;
+
+
+typedef enum pattern_entry_type{
+  PATTERN_VARIABLE,
+  PATTERN_IDENTIFIER,
+  PATTERN_TYPE,
+} pattern_entry_type_t;
+
+typedef struct pattern_entry{
+  pattern_entry_type_t type;
+  union{
+    pattern_variable_t variable;
+    char* identifier;
+    pattern_type_t pattern_type;
+  };
+}pattern_entry_t;
+
+
+typedef struct pattern{
+  int entry_count;
+  int exp_count;
+  int type_count;
+  pattern_entry_t* entries;
+}pattern_t;
+
 typedef struct type_entry{
   bool is_vector;
+  char* name;
+  const_lvl_t const_lvl;
   union{
-    variable_declaration_t base;
+    type_identifier_t base;
     struct{
-      char* name;
-      const_lvl_t const_lvl;
       uint16_t component_count;
       struct type_entry* components;
       bool is_enum;
@@ -128,7 +184,7 @@ typedef struct type_entry{
 }type_entry_t;
 
 typedef struct type_declaration{
-  struct pattern* match_pattern;
+  pattern_t match_pattern;
   bool is_builtin;
   bool is_is;
   type_entry_t entry;
@@ -140,70 +196,9 @@ typedef struct type_declaration{
   };
 } type_declaration_t;
 
-
-
-
-typedef struct pattern_value{
-  bool is_param;
-  union{
-    expression_t* base_value;
-    struct pattern_variable* param;
-  };
-}pattern_value_t;
-
-typedef struct pattern_dimension_array{
-  unsigned int dimension_count;
-  pattern_value_t* dimensions;
-}pattern_dimension_array_t;
-
-typedef struct pattern_type{
-  bool is_param;
-  union{
-    struct{
-      int base_type_id;
-      struct pattern* subpattern;
-    };
-    type_identifier_t param_type;
-  };
-  pattern_dimension_array_t dimensions;
-  int param_count;
-}pattern_type_t;
-
-
-typedef struct pattern_variable{
-  const_lvl_t constant_lvl;
-  pattern_type_t type;
-  char* name;
-  int var_id;
-}pattern_variable_t;
-
-typedef enum pattern_entry_type{
-  PATTERN_VARIABLE,
-  PATTERN_IDENTIFIER,
-  PATTERN_TYPE,
-  PATTERN_EXP
-} pattern_entry_type_t;
-
-typedef struct pattern_entry{
-  pattern_entry_type_t type;
-  union{
-    pattern_variable_t variable;
-    char* identifier;
-    pattern_type_t pattern_type;
-    expression_t exp;
-  };
-}pattern_entry_t;
-
-
-typedef struct pattern{
-  int entry_count;
-  int param_count;
-  pattern_entry_t* entries;
-}pattern_t;
-
 typedef struct function_definition{
   pattern_t match;
-  type_identifier_t* return_type;
+  type_identifier_t return_type;
   int priority;
   bool is_IR;
   union{
@@ -211,3 +206,4 @@ typedef struct function_definition{
     program_t ir;
   };
 }function_definition_t;
+

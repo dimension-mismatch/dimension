@@ -2,7 +2,7 @@
 #include <ir_constructs.h>
 #include <dimension-IR/ir_construct_utils.h>
 #include <hash_table/hash_table.h>
-#include <token_cursor.h>
+#include <context.h>
 #include <dimension-IR/registers.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -34,128 +34,106 @@ decoded_identifier_t decode_identifier(char* identifier, hash_table_t* itable, r
   return res;
 }
 
-bool parse_value(token_cursor_t* base_tc, ir_value_t* result, hash_table_t* itable, register_file_t* rf){
-  token_cursor_t tc = *base_tc;
-  if(tc.tk.type == TK_NUMERIC){
+void parse_value(tokenizer_t* tkzr, context_t* c, ir_value_t* result, hash_table_t* itable, register_file_t* rf){
+  token_t* t = current_token(tkzr);
+  if(t->type == TK_NUMERIC){
     result->type = VAL_LITERAL;
     //TODO: handle different immediate sizes
-    int data = atoi(tc.tk.content);
-    result->data = data;
+    result->data = t->number.int_literal;
   }
-  else if(tc.tk.type == TK_IDENTIFIER){
-    decoded_identifier_t id = decode_identifier(tc.tk.content, itable, rf);
+  else if(t->type == TK_IDENTIFIER){
+    decoded_identifier_t id = decode_identifier(t->content, itable, rf);
     if(id.type == ID_INSTRUCTION){
-      tc_throw_error(&tc, 19);
-      return false;
+      //tc_throw_error(&tc, 19);
     }
     if(id.type == ID_NOT_DEFINED){
-      tc_throw_error(&tc, 20);
-      return false;
+      //tc_throw_error(&tc, 20);
     }
     result->type = VAL_REGISTER;
     result->data = id.data;
   }
-  *base_tc = tc;
-  return true;
 }
 
-parse_result_t parse_instruction(token_cursor_t* base_tc, instruction_t* result, hash_table_t* itable, register_file_t* rf){
-  token_cursor_t tc = *base_tc;
-  if(tc.tk.type != TK_IDENTIFIER){
-    tc_throw_error(&tc, 18);
-    return PRS_NOT_FOUND;
+void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, hash_table_t* itable, register_file_t* rf){
+  token_t* t = current_token(tkzr);
+  if(t->type != TK_IDENTIFIER){
+    //tc_throw_error(&tc, 18);
+    return;
   }
-  decoded_identifier_t id = decode_identifier(tc.tk.content, itable, rf);
+  decoded_identifier_t id = decode_identifier(t->content, itable, rf);
   if(id.type == ID_INSTRUCTION){
     result->dest_register = -1;
-    tc_inc(&tc);
+    t = next_token(tkzr);
   }
   else{
     if(id.type == ID_REGISTER){
       result->dest_register = id.data;
-      tc_inc(&tc);
     }
     else{
-      char* name = tc.tk.content;
       result->dest_register = rf->count;
-      register_file_push_named(rf, name);
+      register_file_push_named(rf, t->content);
     }
-    if(tc.tk.type != TK_IDENTIFIER || tc.tk.length != 2 || tc.tk.content[0] != '='){
-      tc_throw_error(&tc, 21);
-      return PRS_ERROR;
+
+    t = next_token(tkzr);
+
+    if(t->type != TK_IDENTIFIER || t->length != 2 || t->content[0] != '='){
+      //tc_throw_error(&tc, 21);
+      return;
     }
-    tc_inc(&tc);
-    if(tc.tk.type != TK_IDENTIFIER){
-      tc_throw_error(&tc, 22);
-      return PRS_ERROR;
+
+    t = next_token(tkzr);
+    if(t->type != TK_IDENTIFIER){
+      //tc_throw_error(&tc, 22);
+      return;
     }
-    decoded_identifier_t instr_id = decode_identifier(tc.tk.content, itable, rf);
+    decoded_identifier_t instr_id = decode_identifier(t->content, itable, rf);
     if(instr_id.type != ID_INSTRUCTION){
-      tc_throw_error(&tc, 22);
-      return PRS_ERROR;
+      //tc_throw_error(c, 22);
+      return;
     }
     result->opcode = instr_id.data;
-    tc_inc(&tc);
+    t = next_token(tkzr);
   }
-  if(!parse_value(&tc, &result->a1, itable, rf)){
-    return PRS_ERROR;
+  parse_value(tkzr, c, &result->a1, itable, rf);
+  t = next_token(tkzr);
+  if(t->type == TK_FORCE_EXP_END){
+    t = next_token(tkzr);
   }
-  tc_inc(&tc);
-  if(tc.tk.type == TK_FORCE_EXP_END){
-    tc_inc(&tc);
-  }
-  if(!parse_value(&tc, &result->a2, itable, rf)){
-    return PRS_ERROR;
-  }
-  tc_inc(&tc);
-  *base_tc = tc;
-  return PRS_SUCCESS;
+  parse_value(tkzr, c, &result->a2, itable, rf);
+  t = next_token(tkzr);
 }
 
-void parse_ir_block(token_cursor_t* base_tc, ir_block_t* result, hash_table_t* itable, register_file_t* reg_array){
-  token_cursor_t tc = *base_tc;
+void parse_ir_block(tokenizer_t* tkzr, context_t* c, ir_block_t* result, hash_table_t* itable, register_file_t* reg_array){
+  token_t* t = current_token(tkzr);
   result->length = 0;
   result->instructions = NULL;
   result->multiplier.type = VAL_LITERAL;
   result->multiplier.data = 1;
-  while(tc.tk.type != TK_IR && !(tc.tk.type == TK_BLOCK && !tc.tk.is_open) && tc.tk.type != TK_NONE){
+  while(t->type != TK_IR && !(t->type == TK_BLOCK && !t->is_open) && t->type != TK_NONE){
     instruction_t instruction;
-    parse_result_t instr_res = parse_instruction(&tc, &instruction, itable, reg_array);
-    if(instr_res == PRS_NOT_FOUND){
-      tc_inc(&tc);
-    }
-    else if(instr_res == PRS_ERROR){
-      int current_line = tc.tk.line_number;
-      while(tc.tk.line_number == current_line && tc.tk.type != TK_IR && !(tc.tk.type == TK_BLOCK && !tc.tk.is_open) && tc.tk.type != TK_NONE){
-        tc_inc(&tc);
-      }
-    }
-    else{
-      result->length++;
-      result->instructions = realloc(result->instructions, result->length * sizeof(instruction_t));
-      result->instructions[result->length - 1] = instruction;
-    }
+    parse_instruction(tkzr, c, &instruction, itable, reg_array);
+    result->length++;
+    result->instructions = realloc(result->instructions, result->length * sizeof(instruction_t));
+    result->instructions[result->length - 1] = instruction;
+    
   }
-  *base_tc = tc;
 }
 
-parse_result_t parse_ir(token_cursor_t* base_tc, program_t* result, register_file_t rf){
-  token_cursor_t tc = *base_tc;
-  if(tc.tk.type != TK_IR){
-    return PRS_NOT_FOUND;
-  }
-  tc_inc(&tc);
-  hash_table_t instruction_table = init_hash_table_from_array(67, 0.9, instruction_names, instruction_count);
-  hash_table_t label_table = init_hash_table(67, 0.9);
+void parse_ir(tokenizer_t* tkzr, context_t* c, program_t* result, register_file_t rf){
+  hash_table_t instruction_table;
+  init_hash_table_from_array(&instruction_table, instruction_names, instruction_count);
+
+  hash_table_t label_table;
+  init_hash_table(&label_table);
   result->registers = rf;
+
   printf("\n Reading IR with %lu provided arguments\n", rf.count);
   
-  parse_ir_block(&tc, &result->root, &instruction_table, &result->registers);
+  parse_ir_block(tkzr, c, &result->root, &instruction_table, &result->registers);
 
   destroy_hash_table(&instruction_table);
   destroy_hash_table(&label_table);
-  *base_tc = tc;
-  printf("after attempting to read ir, we are now at ln %i, col %i\n", tc.tk.line_number, tc.tk.start_pos);
-  return PRS_SUCCESS;
+  printf("after reading ir, we are now at ln %i, col %i\n", tkzr->pos.line, tkzr->pos.col);
+
 }
 

@@ -4,6 +4,7 @@
 #include <dimension-IR/ir_construct_utils.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 
 
 void print_block(block_t* block, context_t* context){
@@ -19,7 +20,6 @@ void print_pattern_with_args(pattern_t* pattern, expression_t* args, type_identi
       
     for(int i = 0; i < pattern->entry_count; i++){
         switch(pattern->entries[i].type){
-            case PATTERN_EXP : 
             case PATTERN_IDENTIFIER :
                 print_pattern_entry(pattern->entries + i, context);
                 break;
@@ -41,7 +41,6 @@ void print_pattern_with_pattern_args(pattern_t* pattern, pattern_value_t* args, 
       
     for(int i = 0; i < pattern->entry_count; i++){
         switch(pattern->entries[i].type){
-            case PATTERN_EXP : 
             case PATTERN_IDENTIFIER :
                 print_pattern_entry(pattern->entries + i, context);
                 break;
@@ -66,16 +65,16 @@ void print_expression(expression_t* exp, context_t* context){
   switch(exp->type){
     case EXP_FUNCTION_CALL:{
       function_definition_t* def = function_lookup(context, exp->function_call.fn_id);
-      print_pattern_with_args(&def->match, exp->function_call.params, exp->function_call.type_args, context);
+      print_pattern_with_args(&def->match, exp->function_call.exp_args, exp->function_call.type_args, context);
       break;
     }
     case EXP_VALUE_LITERAL:
       switch(exp->value_literal.type){
         case VAL_INT:
-          printf(YELLOW "%i" RESET_COLOR, exp->value_literal.i);
+          printf(YELLOW "%li" RESET_COLOR, exp->value_literal.i);
           break;
         case VAL_UNSIGNED:
-          printf(YELLOW "%u" RESET_COLOR, exp->value_literal.i);
+          printf(YELLOW "%ld" RESET_COLOR, exp->value_literal.i);
           break;
         case VAL_FLOAT:
           printf(YELLOW "%f" RESET_COLOR, exp->value_literal.f);
@@ -90,11 +89,11 @@ void print_expression(expression_t* exp, context_t* context){
       break;
     case EXP_VECTOR:
       printf("(");
-      for(int i = 0; i < exp->vector.num_params; i++){
+      for(int i = 0; i < exp->vector.component_count; i++){
         if(i > 0){
           printf(",");
         }
-        print_expression(&exp->vector.params + i, context);
+        print_expression(exp->vector.components + i, context);
       }
       printf(")");
       break;
@@ -118,39 +117,39 @@ void print_dimension_array(dimension_array_t* array, context_t* context){
 void print_type_identifier(type_identifier_t* type, context_t* context){
   if(!type) return;
   print_dimension_array(&type->dimensions, context);
-  switch(type->body.type){
+  switch(type->type){
     case TYPE_ID_RAW_BITS: {
         printf("[");
-        print_expression(&type->body.size, context);
+        print_expression(&type->size, context);
         printf("]");
         return;
     }
     case TYPE_ID_VECTOR: {
         printf("(");
-        for(int i = 0; i < type->body.component_count; i++){
-            print_type_identifier(type->body.components + i, context);
+        for(int i = 0; i < type->component_count; i++){
+            print_type_identifier(type->components + i, context);
             printf(", ");
         }
         printf(")");
     }
     case TYPE_ID_CALL: {
-        type_declaration_t* def = type_lookup(context, type->body.type_id);
+        type_declaration_t* def = type_lookup(context, type->type_id);
         printf("[");
-        print_pattern_with_args(&def->match_pattern, type->body.exp_args,type->body.type_args, context);
+        print_pattern_with_args(&def->match_pattern, type->exp_args,type->type_args, context);
         printf("]");
     }
   }
 }
 
 void print_type_entry(type_entry_t* entry, context_t* context){
+  if(entry->name){
+    printf(MAGENTA "%s" BLUE, entry->name);
+    for(int i = 0; i < entry->const_lvl + 1; i++){
+      printf(":");
+    }
+  }
   if(entry->is_vector){
     printf(" %i components\n", entry->subvector.component_count);
-    if(entry->subvector.name){
-      printf(MAGENTA "%s" BLUE, entry->subvector.name);
-      for(int i = 0; i < entry->subvector.const_lvl + 1; i++){
-        printf(":");
-      }
-    }
     printf(CYAN);
     printf(entry->subvector.is_enum ? " oneof" : " ");
     printf(RESET_COLOR "(");
@@ -161,32 +160,22 @@ void print_type_entry(type_entry_t* entry, context_t* context){
     printf(")");
   }
   else{
-    if(entry->base.var_name){
-      if(entry->base.type.body.type == TYPE_ID_RAW_BITS && entry->base.type.body.size.value_literal.u == 0){
-        printf(MAGENTA "%s" RESET_COLOR, entry->base.var_name);
-      }
-      else{
-        print_variable_declaration(&entry->base, context);
-      }
-    }
-    else{
-      print_type_identifier(&entry->base.type, context);
-    }
+    print_type_identifier(&entry->base, context);
   }
 }
 
 void print_type_declaration(type_declaration_t* typedec, context_t* context){
   if(!typedec) return;
   printf(CYAN "TYPE [" RESET_COLOR);
-  print_pattern(typedec->match_pattern, context);
-  printf(CYAN "] %s ", typedec->is_is ? "is" : "has");
+  print_pattern(&typedec->match_pattern, context);
+  printf(CYAN "] %s " RESET_COLOR, typedec->is_is ? "is" : "has");
   print_type_entry(&typedec->entry, context);
   if(typedec->is_static_size){
     printf(" (%lu Bytes)", typedec->size);
     return;
   }
   printf("\n Size Program: \n");
-  print_program(&typedec->compute_size);
+//  print_program(&typedec->compute_size);
 }
 
 void print_variable_declaration(variable_declaration_t* vardec, context_t* context){
@@ -202,14 +191,14 @@ void print_variable_declaration(variable_declaration_t* vardec, context_t* conte
 }
 
 void print_pattern_value(pattern_value_t* pval, context_t* context){
-  printf("(");
   if(pval->is_param){
-    print_pattern_variable(pval->param, context);
+    printf("(");
+    print_pattern_variable(&pval->param, context);
+    printf(")");
   }
   else{
-    print_expression(pval->base_value, context);
+    print_expression(&pval->base_value, context);
   }
-  printf(")");
 }
 void print_pattern_dimension_array(pattern_dimension_array_t* array, context_t* context){
   for(int i = 0; i < array->dimension_count; i++){
@@ -218,40 +207,36 @@ void print_pattern_dimension_array(pattern_dimension_array_t* array, context_t* 
   }
 }
 void print_pattern_type(pattern_type_t* ptype, context_t* context){
-    if(!ptype) return;
-    print_pattern_dimension_array(&ptype->dimensions, context);
-    if(ptype->is_param){
-        print_type_identifier(&ptype->param_type, context);
-        return;
+  if(!ptype) return;
+  print_pattern_dimension_array(&ptype->dimensions, context);
+  if(ptype->is_param){
+    return;
+  }
+  switch(ptype->type){
+    case TYPE_ID_RAW_BITS: {
+      printf(CYAN "[" RESET_COLOR);
+      print_pattern_value(ptype->size, context);
+      printf(CYAN "]" RESET_COLOR);
+      break;
     }
+    case TYPE_ID_VECTOR: {
+      printf(BLUE "(" RESET_COLOR);
+      for(int i = 0; i < ptype->component_count; i++){
+        print_pattern_type(ptype->components + i, context);
 
-    switch(ptype->body.type){
-        case TYPE_ID_RAW_BITS: {
-            printf("[");
-            print_expression(&ptype->body.size, context);
-            printf("]");
-            break;
-        }
-        case TYPE_ID_VECTOR: {
-            printf("(");
-            for(int i = 0; i < ptype->body.component_count; i++){
-                print_pattern_variable(ptype->body.components + i, context);
-                printf(", ");
-            }
-            printf(")");
-            break;
-        }
-        case TYPE_ID_CALL: {
-            type_declaration_t* dec = type_lookup(context, ptype->body.type_id);
-            printf("[");
-            print_pattern_with_pattern_args(dec->match_pattern, ptype->body.exp_args, ptype->body.type_args, context);
-            printf("]");
-            break;
-        }
+        if(i < ptype->component_count - 1)  printf(", ");
+      }
+      printf(BLUE ")" RESET_COLOR);
+      break;
     }
-
-   
-  
+    case TYPE_ID_CALL: {
+      type_declaration_t* dec = type_lookup(context, ptype->type_id);
+      printf(CYAN "[" RESET_COLOR);
+      print_pattern_with_pattern_args(&dec->match_pattern, ptype->exp_args, ptype->type_args, context);
+      printf(CYAN "]" RESET_COLOR);
+      break;
+    }
+  }
 }
 void print_pattern_variable(pattern_variable_t* pvar, context_t* context){
   if(!pvar) return;
@@ -277,9 +262,6 @@ void print_pattern_entry(pattern_entry_t* pentry, context_t* context){
     case PATTERN_TYPE: 
       print_pattern_type(&pentry->pattern_type, context);
       break;
-    case PATTERN_EXP:
-      print_expression(&pentry->exp, context);
-      break;
   }
 }
 void print_pattern(pattern_t* pattern, context_t* context){
@@ -298,10 +280,102 @@ void print_function_definition(function_definition_t* fn_def, context_t* context
   print_type_identifier(&fn_def->return_type, context);
   if(fn_def->is_IR){
     printf("\n   DOES (IR): \n");
-    print_program(&fn_def->ir);
+//    print_program(&fn_def->ir);
   }
   else{
     print_block(&fn_def->body, context);
   }
   
 } 
+
+
+void print_trie_match_result(trie_match_result_t* result, context_t* context){
+  if(!result) return;
+  switch(result->type){
+    case MATCH_FUNCTION:
+      print_function_definition(&result->fndec, context);
+      break;
+    case MATCH_TYPE:
+      print_type_declaration(&result->typedec, context);
+      break;
+    case MATCH_VARIABLE:
+      print_variable_declaration(&result->vardec, context);
+      break;
+  }
+}
+void print_single_trie_node(pattern_trie_node_t* node, context_t* context){
+  if(node->pattern.type == PATTERN_IDENTIFIER && !node->pattern.identifier){
+    printf(BLUE "[ROOT]" RESET_COLOR);
+    return;
+  }
+  print_pattern_entry(&node->pattern, context);
+  if(node->match_index != NO_MATCH){
+    printf(" (MATCH #%d)", node->match_index);
+  }
+}
+
+void print_trie_node(pattern_trie_node_t* node, int indent, int** levels, context_t* context){
+  print_single_trie_node(node, context);
+  //printf(RED "   %p   " RESET_COLOR, node);
+  if(node->children_count == 0){
+    
+    return;
+  }
+  
+
+  *levels = realloc(*levels, (indent + 1) * sizeof(int));
+  if(indent == 0){
+    (*levels)[indent] = 7;
+  }
+  else{
+    (*levels)[indent] = 2;
+  }
+  if(node->children_count == 1){
+    printf(" ═> ");
+    print_trie_node(node->children[0], indent + 1, levels, context);
+    return;
+  }
+  
+  for(int i = 0; i < node->children_count; i++){
+    for(int d = 0; d < 2; d++){
+      printf("\n");
+      for(int k = 0; k < indent + 1; k++){
+        //printf("%i", (*levels)[k]);
+        for(int j = 0; j < (*levels)[k]; j++){
+          printf(" ");
+        }
+        if(k < indent || d == 0){
+          printf("║");
+        }
+      }
+    }
+    printf("╚> ");
+    print_trie_node(node->children[i], indent + 1, levels, context);
+  }
+}
+
+void print_pattern_trie(pattern_trie_t *trie, context_t* context){
+  printf("DEFINITIONS:\n");
+  for(int i = 0; i < trie->match_count; i++){
+    if((trie->matches + i)->match){
+      // printf("  ->   ");
+      // print_single_trie_node((trie->matches + i)->match);
+    }
+    else{
+      printf(BLACK BOLD "  Descoped " RESET_COLOR);
+    }
+    print_trie_match_result(trie->matches + i, context);
+    //printf(RED "   %p" RESET_COLOR, (trie->matches + i)->match);
+    printf("\n");
+  }
+  printf("\n");
+  int* levels = NULL;
+  print_trie_node(trie->root, 0, &levels, context);
+  free(levels);
+}
+
+void print_trie_starting_at_node(pattern_trie_node_t* node, context_t* context){
+  int* levels = NULL;
+  print_trie_node(node, 0, &levels, context);
+  free(levels);
+}

@@ -4,10 +4,8 @@
 #include <stdlib.h>
 
 
-ir_value_t compile_expression(expression_t* expr, program_t* program, hash_table_t* var_table, pattern_trie_t* fn_trie){
+ir_value_t compile_expression(expression_t* expr, program_t* program, context_t* c, hash_table_t* var_table){
   switch(expr->type){
-    case EXP_RAW_TOKEN: //shouldn't appear at this point in the process
-    case EXP_TYPE_LITERAL: //shouldn't appear at this point in the process
     case EXP_VECTOR: //TODO: handle vector expressions
       return literal_ir_value(0);
     case EXP_VALUE_LITERAL:
@@ -29,16 +27,16 @@ ir_value_t compile_expression(expression_t* expr, program_t* program, hash_table
       return register_ir_value(*val);
     }
     case EXP_FUNCTION_CALL: {
-      trie_match_result_t match = fn_trie->matches[expr->function_call.fn_id];
+      trie_match_result_t match = c->fn_trie.matches[expr->function_call.fn_id];
 
       if(match.type != MATCH_FUNCTION) return literal_ir_value(0);
 
       function_definition_t fn = match.fndec;
       if(!fn.is_IR) return literal_ir_value(0); //TODO: compile functions into IR
 
-      ir_value_t* args = malloc(expr->function_call.num_params * sizeof(ir_value_t));
-      for(int i = 0; i < expr->function_call.num_params; i++){
-        args[i] = compile_expression(expr->function_call.params + i, program, var_table, fn_trie);
+      ir_value_t* args = malloc(expr->function_call.exp_count * sizeof(ir_value_t));
+      for(int i = 0; i < expr->function_call.exp_count; i++){
+        args[i] = compile_expression(expr->function_call.exp_args + i, program, c, var_table);
       }
       uint16_t return_register_id;
       //TODO: don't always call functions inline
@@ -49,15 +47,17 @@ ir_value_t compile_expression(expression_t* expr, program_t* program, hash_table
     }
   }
 }
-program_t compile_program(block_t ast, pattern_trie_t* fn_trie, pattern_trie_t* type_trie){
-  program_t out = program_init();
-  hash_table_t var_table = init_hash_table(67, 0.9);
+program_t compile_program(block_t ast, context_t* c){
+  program_t out; 
+  program_init(&out);
+  int_hash_table_t var_table;
+  init_hash_table(&var_table);
 
-  for(int i = fn_trie->scopes[fn_trie->scope_levels - 1]; i < fn_trie->match_count; i++){
-    trie_match_result_t match = fn_trie->matches[i];
+  for(int i = pattern_trie_current_scope(&c->fn_trie); i < c->fn_trie.match_count; i++){
+    trie_match_result_t match = c->fn_trie.matches[i];
     if(match.type == MATCH_VARIABLE){
       //if(fn_trie->matches[i].vardec.constant_lvl != 3){ //superconsts are not compiled as regular variables
-      push_int_value(&var_table, match.index, out.registers.count);  
+      hash_int_value(&var_table, match.index, out.registers.count);  
       register_file_push(&out.registers); //TODO: determine size of variables
         
       //}
@@ -66,8 +66,8 @@ program_t compile_program(block_t ast, pattern_trie_t* fn_trie, pattern_trie_t* 
   }
 
   for(int i = 0; i < ast.line_count; i++){
-    compile_expression(ast.lines + i, &out, &var_table, fn_trie);
+    compile_expression(ast.lines + i, &out, c, &var_table);
   }
-  destroy_hash_table(&var_table);
+  destroy_int_hash_table(&var_table);
   return out;
 }

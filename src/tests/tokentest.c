@@ -3,6 +3,9 @@
 #include <tokens/tokenizer.h>
 #include <colors.h>
 
+#include <parser/expression.h>
+
+
 
 char* message = "  ╔═╗             DIMENSION [v0.0.1]\n╔═╝ ║╔═╗╔═════╗\n║ ║ ║║ ║║ ║ ║ ║\n╠═══╣╠═╩╩╦╬═╩═╣\n║ ═ ║║ ║ ║║ ══╣\n║ ══╣║ ║ ║╠══ ║\n╠═╦╦╩╩═╩═╣╠═══╣ \n║ ║║ ═══ ║║ ║ ║\n╚═╝╚═════╝╚═╩═╝\n";
 int main(int argc, char* argv[]){
@@ -20,16 +23,34 @@ int main(int argc, char* argv[]){
   }
   
  
-  token_t token;
+  token_t* token;
   tokenizer_t tkzr;
+  int line = 1;
+  int col = 1;
   tokenizer_init(&tkzr, file);
-  for(int i = 0; i < 50; i++){
-    read_token(&token, &tkzr);
-    print_token_with_info(&token);
-    destroy_token(&token);
-  }
-  
 
+  printf(detect_type_identifier(&tkzr) ? "detected type id\n" : "did not detect type id \n");
+  for(int i = 0; i < 50; i++){
+    token = next_token(&tkzr);
+    if(token->type == TK_NONE){
+      break;
+    }
+    while(line < token->pos.line){
+      line++;
+      printf("\n"); 
+      col = 1;
+    }
+    while(col < token->pos.col){
+      col++;
+      printf(" ");
+    }
+   
+
+    print_token(token);
+    col += token->length;
+    
+  }
+  printf("\n");
   tokenizer_destroy(&tkzr);
   
 

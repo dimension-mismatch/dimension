@@ -8,7 +8,7 @@ typedef struct{
   int argument_count;
 }register_file_t;
 
-register_file_t register_file_init();
+void register_file_init(register_file_t* rf);
 
 void register_file_push(register_file_t *rf);
 

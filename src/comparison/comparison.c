@@ -3,49 +3,46 @@
 
 #include <string.h>
 
-bool dimension_array_compare(dimension_array_t* a, dimension_array_t* b, context_t* context){
+bool dimension_array_compare(dimension_array_t* a, dimension_array_t* b){
     if(a->dimension_count != b->dimension_count) return false;
 
     for(int i = 0; i < a->dimension_count; i++){
-        if(!expression_compare(a->dimensions + i, b->dimensions + i, context)) return false;
+        if(!expression_compare(a->dimensions + i, b->dimensions + i)) return false;
     }
     return true;
 }
 
-bool type_identifier_compare(type_identifier_t* a, type_identifier_t* b, context_t* context){
+bool type_identifier_compare(type_identifier_t* a, type_identifier_t* b){
     if(a->hash != b->hash) return false;
     
-    if(a->body.type != b->body.type) return false;
+    if(a->type != b->type) return false;
 
-    if(!dimension_array_compare(&a->dimensions, &b->dimensions, context));
+    if(!dimension_array_compare(&a->dimensions, &b->dimensions)) return false;
 
-    if(a->body.type == TYPE_ID_RAW_BITS){
-        return expression_compare(&a->body.size, &b->body.size, context);
+    if(a->type == TYPE_ID_RAW_BITS){
+        return expression_compare(&a->size, &b->size);
     }
-    if(a->body.type == TYPE_ID_VECTOR){
-        if(a->body.component_count != b->body.component_count) return false;
-        for(int i = 0; i < a->body.component_count; i++){
-            if(!type_identifier_compare(a->body.components + i, b->body.components + i, context)) return false;
+    if(a->type == TYPE_ID_VECTOR){
+        if(a->component_count != b->component_count) return false;
+        for(int i = 0; i < a->component_count; i++){
+            if(!type_identifier_compare(a->components + i, b->components + i)) return false;
         }
         return true;
     }
 
-    if(a->body.type_id != b->body.type_id) return false;
+    if(a->type_id != b->type_id) return false;
 
-    pattern_t* pattern = type_lookup(context, a->body.type_id)->match_pattern;
-    int arg_count = pattern->arg_count;
-    int type_arg_count = pattern->type_arg_count;
-    for(int i = 0; i < arg_count; i++){
-        if(!expression_compare(a->body.exp_args + i, b->body.exp_args + i, context)) return false;
+    for(int i = 0; i < a->exp_count; i++){
+        if(!expression_compare(a->exp_args + i, b->exp_args + i)) return false;
     }
-    for(int i = 0; i < type_arg_count; i++){
-        if(!type_identifier_compare(a->body.type_args + i, b->body.type_args + i, context)) return false;
+    for(int i = 0; i < a->type_count; i++){
+        if(!type_identifier_compare(a->type_args + i, b->type_args + i)) return false;
     }
 
     return true;
 }
 
-bool expression_compare(expression_t* a, expression_t* b, context_t* context){
+bool expression_compare(expression_t* a, expression_t* b){
     if(a->hash != b->hash) return false;
 
     if(a->type != b->type) return false;
@@ -54,16 +51,12 @@ bool expression_compare(expression_t* a, expression_t* b, context_t* context){
         case EXP_FUNCTION_CALL: {
             if(a->function_call.fn_id != b->function_call.fn_id) return false;
 
-            pattern_t* pattern = &function_lookup(context, a->function_call.fn_id)->match;
-            int arg_count = pattern->arg_count;
-            int type_arg_count = pattern->type_arg_count;
-
-            for(int i = 0; i < arg_count; i++){
-                if(!expression_compare(a->function_call.params + i, b->function_call.params + i, context)) return false;
+            for(int i = 0; i < a->function_call.exp_count; i++){
+                if(!expression_compare(a->function_call.exp_args + i, b->function_call.exp_args + i)) return false;
             }
 
-            for(int i = 0; i < type_arg_count; i++){
-                if(!type_identifier_compare(a->function_call.type_args + i, b->function_call.type_args + i, context)) return false;
+            for(int i = 0; i < a->function_call.type_count; i++){
+                if(!type_identifier_compare(a->function_call.type_args + i, b->function_call.type_args + i)) return false;
             }
             return true;
         }
@@ -85,82 +78,77 @@ bool expression_compare(expression_t* a, expression_t* b, context_t* context){
                     return !strcmp(a->value_literal.s, b->value_literal.s);
             }
         case EXP_VECTOR:
-            if(a->vector.num_params != b->vector.num_params) return false;
+            if(a->vector.component_count != b->vector.component_count) return false;
             
-            for(int i = 0; i < a->vector.num_params; i++){
-                if(!expression_compare(a->vector.params + i, b->vector.params + i, context)) return false;
+            for(int i = 0; i < a->vector.component_count; i++){
+                if(!expression_compare(a->vector.components + i, b->vector.components + i)) return false;
             }
             return true;
     }
 }
 
 
-bool pattern_variable_compare(pattern_variable_t* a, pattern_variable_t* b, context_t* context){
+bool pattern_variable_compare(pattern_variable_t* a, pattern_variable_t* b){
     if(a->constant_lvl != b->constant_lvl) return false;
-    return pattern_type_compare(&a->type, &b->type, context);
+    return pattern_type_compare(&a->type, &b->type);
     
 }
-bool pattern_entry_compare(pattern_entry_t* a, pattern_entry_t* b, context_t* context){
+bool pattern_entry_compare(pattern_entry_t* a, pattern_entry_t* b){
     if(a->type != b->type) return false;
     switch(a->type){
-        case PATTERN_EXP:
-            return expression_compare(&a->exp, &b->exp, context);
         case PATTERN_IDENTIFIER:
             return !strcmp(a->identifier, b->identifier);
         case PATTERN_TYPE:
-            return pattern_type_compare(&a->pattern_type, &b->pattern_type, context);
+            return pattern_type_compare(&a->pattern_type, &b->pattern_type);
         case PATTERN_VARIABLE:
-            return pattern_variable_compare(&a->variable, &b->variable, context);
+            return pattern_variable_compare(&a->variable, &b->variable);
     }
 }
 
-bool pattern_dimension_array_compare(pattern_dimension_array_t* a, pattern_dimension_array_t* b, context_t* context){
+bool pattern_dimension_array_compare(pattern_dimension_array_t* a, pattern_dimension_array_t* b){
     if(a->dimension_count != b->dimension_count) return false;
     for(int i = 0; i < a->dimension_count; i++){
-        if(!pattern_value_compare(a->dimensions + i, b->dimensions + i, context)) return false;
+        if(!pattern_value_compare(a->dimensions + i, b->dimensions + i)) return false;
     }
     return true;
 }
 
-bool pattern_type_compare(pattern_type_t* a, pattern_type_t* b, context_t* context){
+bool pattern_type_compare(pattern_type_t* a, pattern_type_t* b){
     if(a->is_param != b->is_param) return false;
-    if(a->body.type != b->body.type) return false;
+    if(a->type != b->type) return false;
 
-    if(!pattern_dimension_array_compare(&a->dimensions, &b->dimensions, context)) return false;
+    if(!pattern_dimension_array_compare(&a->dimensions, &b->dimensions)) return false;
 
     //fully parameterized pattern types need to only have matching dimensions
     if(a->is_param) return true;
 
-    if(a->body.type == TYPE_ID_RAW_BITS){
-        return pattern_value_compare(&a->body.size, &b->body.size, context);
+    if(a->type == TYPE_ID_RAW_BITS){
+        return pattern_value_compare(a->size, b->size);
     }
-    if(a->body.type == TYPE_ID_VECTOR){
-        if(a->body.component_count != b->body.component_count) return false;
-        for(int i = 0; i < a->body.component_count; i++){
-            if(pattern_type_compare(a->body.components + i, b->body.components + i, context)) return false;
+    if(a->type == TYPE_ID_VECTOR){
+        if(a->component_count != b->component_count) return false;
+        for(int i = 0; i < a->component_count; i++){
+            if(pattern_type_compare(a->components + i, b->components + i)) return false;
         }
         return true;
     }
 
-    pattern_t* pattern = type_lookup(context, a->body.type_id)->match_pattern;
-    int arg_count = pattern->arg_count;
-    int type_arg_count = pattern->type_arg_count;
 
-    for(int i = 0; i < arg_count; i++){
-        if(!pattern_value_compare(a->body.exp_args + i, b->body.exp_args + i, context)) return false;
+    for(int i = 0; i < a->exp_count; i++){
+        if(!pattern_value_compare(a->exp_args + i, b->exp_args + i)) return false;
     }
-    for(int i = 0; i < type_arg_count; i++){
-        if(!pattern_type_compare(a->body.type_args + i, b->body.type_args + i, context)) return false;
+    for(int i = 0; i < b->type_count; i++){
+        if(!pattern_type_compare(a->type_args + i, b->type_args + i)) return false;
     }
 
     return true;
 }
 
-bool pattern_value_compare(pattern_value_t* a, pattern_value_t* b, context_t* context){
+bool pattern_value_compare(pattern_value_t* a, pattern_value_t* b){
     if(a->is_param != b->is_param) return false;
 
     if(a->is_param){
-        return pattern_variable_compare(&a->param, &b->param, context);
+        return pattern_variable_compare(&a->param, &b->param);
     }
-    return expression_compare(&a->base_value, &b->base_value, context);
+    return expression_compare(&a->base_value, &b->base_value);
 }
