@@ -4,11 +4,14 @@
 #include <parser/pattern.h>
 #include <parser/parser.h>
 #include <tokens/tokenizer.h>
-#include <construct_utils.h>
+
 
 #include <stdbool.h>
 #include <stdio.h>
-#include <printing.h>
+#include <utils/printing.h>
+#include <utils/addition.h>
+#include <utils/destruction.h>
+
 
 bool detect_var_declaration(tokenizer_t* tkzr){
   return current_token(tkzr)->type == TK_IDENTIFIER && lookahead_token(tkzr, 1)->type == TK_DECL;

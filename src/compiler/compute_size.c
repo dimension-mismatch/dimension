@@ -1,5 +1,7 @@
 #include <compiler/compute_size.h>
 #include <compiler/compiler.h>
+
+#include <dimension-IR/program_builder.h>
 #include <context.h>
 #include <stdlib.h>
 

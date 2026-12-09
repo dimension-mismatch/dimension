@@ -1,8 +1,8 @@
 #include <error_handling/error_manager.h>
 
 #include <colors.h>
-#include <construct_utils.h>
-#include <printing.h>
+
+#include <utils/printing.h>
 
 #include <stdio.h>
 #include <stdlib.h>

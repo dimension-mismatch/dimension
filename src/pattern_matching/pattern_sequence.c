@@ -1,10 +1,10 @@
-#include <pattern_sequence.h>
+#include <pattern_matching/pattern_sequence.h>
 #include <constructs.h>
 #include <hash_table/pattern_trie.h>
 #include <colors.h>
-#include <initialization.h>
-#include <construct_utils.h>
-#include <printing.h>
+#include <utils/initialization.h>
+
+#include <utils/printing.h>
 
 #include <stdlib.h>
 

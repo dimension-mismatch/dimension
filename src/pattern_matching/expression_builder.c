@@ -1,12 +1,15 @@
-#include <expression_builder.h>
+
 
 #include <tokens/tokenizer.h>
 #include <constructs.h>
-#include <construct_utils.h>
+
 #include <hash_table/pattern_trie.h>
-#include <initialization.h>
-#include <sequence.h>
-#include <pattern_sequence.h>
+#include <utils/initialization.h>
+#include <utils/destruction.h>
+
+#include <pattern_matching/expression_builder.h>
+#include <pattern_matching/sequence.h>
+#include <pattern_matching/pattern_sequence.h>
 
 #include <stdlib.h>
 

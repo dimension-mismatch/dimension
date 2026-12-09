@@ -1,4 +1,4 @@
-#include <initialization.h>
+#include <utils/initialization.h>
 #include <hash_table/construct_hashing.h>
 #include <tokens/tokenizer.h>
 

@@ -1,12 +1,6 @@
 #pragma once
 
 #include <dimension-IR/ir_construct_utils.h>
-#include <construct_utils.h>
-
-#include <dimension-IR/program_builder.h>
-
-#include <hash_table/pattern_trie.h>
-
 #include <context.h>
 
 

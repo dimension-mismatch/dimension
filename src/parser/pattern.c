@@ -3,10 +3,15 @@
 #include <parser/declarations.h>
 #include <parser/expression.h>
 #include <context.h>
-#include <initialization.h>
-#include <construct_utils.h>
-#include <pattern_sequence.h>
-#include <expression_builder.h>
+#include <utils/initialization.h>
+#include <utils/addition.h>
+#include <utils/destruction.h>
+#include <utils/duplication.h>
+
+
+#include <pattern_matching/pattern_sequence.h>
+#include <pattern_matching/expression_builder.h>
+
 
 #include <stdlib.h>
 

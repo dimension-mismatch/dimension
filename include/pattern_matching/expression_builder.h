@@ -1,8 +1,8 @@
 #pragma once
 
 #include <constructs.h>
-#include <sequence.h>
-#include <pattern_sequence.h>
+#include <pattern_matching/sequence.h>
+#include <pattern_matching/pattern_sequence.h>
 #include <context.h>
 
 

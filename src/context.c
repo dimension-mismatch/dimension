@@ -2,7 +2,7 @@
 #include <constructs.h>
 #include <hash_table/pattern_trie.h>
 #include <error_handling/error_manager.h>
-#include <printing.h>
+#include <utils/printing.h>
 #include <memory/string_arena.h>
 
 #include <colors.h>

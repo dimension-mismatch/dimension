@@ -6,11 +6,12 @@
 #include <colors.h>
 #include <parser/parser.h>
 #include <hash_table/pattern_trie.h>
-#include <construct_utils.h>
+
 
 #include <context.h>
 
-#include <printing.h>
+#include <utils/printing.h>
+#include <utils/destruction.h>
 
 #include <compiler/compiler.h>
 

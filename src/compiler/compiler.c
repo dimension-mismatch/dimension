@@ -1,5 +1,6 @@
 #include <compiler/compiler.h>
 #include <hash_table/hash_table.h>
+#include <dimension-IR/program_builder.h>
 
 #include <stdlib.h>
 

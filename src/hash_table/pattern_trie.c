@@ -5,7 +5,9 @@
 #include <context.h>
 
 #include <constructs.h>
-#include <construct_utils.h>
+
+#include <utils/destruction.h>
+#include <utils/duplication.h>
 
 
 #include <stdio.h>

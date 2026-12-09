@@ -1,11 +1,12 @@
 #include <parser/expression.h>
 #include <context.h>
-#include <initialization.h>
+#include <utils/initialization.h>
+#include <utils/destruction.h>
+#include <utils/addition.h>
 
-#include <construct_utils.h>
 
-#include <sequence.h>
-#include <expression_builder.h>
+#include <pattern_matching/sequence.h>
+#include <pattern_matching/expression_builder.h>
 
 
 void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, token_type_t end_type);
