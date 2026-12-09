@@ -1,3 +1,8 @@
-type [j b (l : [12], m : [5])] is [4];
+type [p] is oneof (a :: [1], b :: (c :: 2*[4] d :: 2*[7]));
 
-type [q x] is [18];
+fn k(v :: [p]) makes [8] does {~
+  a = + 3 v
+  b = - 4 a
+  result = && a b
+
+~};

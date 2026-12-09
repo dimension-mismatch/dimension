@@ -3,11 +3,13 @@
 #include <hash_table/pattern_trie.h>
 #include <constructs.h>
 #include <memory/string_arena.h>
+#include <error_handling/error_manager.h>
 
 typedef struct{
   pattern_trie_t fn_trie;
   pattern_trie_t type_trie;
   string_arena_t strings;
+  error_manager_t errors;
 }context_t;
 
 void context_init(context_t* context);
@@ -19,6 +21,10 @@ void context_scope_out(context_t* context);
 void context_destroy(context_t* c);
 
 void print_context(context_t* c);
+
+void error(context_t* context, token_t* t, int error_id);
+
+void context_error_printout(context_t* context, tokenizer_t* tkzr);
 
 type_declaration_t* type_lookup(context_t* context, int type_id);
 

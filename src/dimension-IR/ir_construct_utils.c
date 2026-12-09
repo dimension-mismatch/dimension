@@ -31,7 +31,10 @@ void print_instruction(instruction_t* instruction, int indent){
   for(int i = 0; i < indent; i++){
     printf(" ");
   }
-  printf(CYAN BOLD "R%lu " RESET_COLOR " = ", instruction->dest_register);
+  if(instruction->dest_register != -1){
+    printf(CYAN BOLD "R%lu " RESET_COLOR " = ", instruction->dest_register);
+  }
+  
   printf(GREEN BOLD "%s " RESET_COLOR, instruction_names[instruction->opcode]);
   print_value(&instruction->a1);
   printf(", ");

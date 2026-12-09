@@ -122,7 +122,7 @@ void destroy_pattern(pattern_t* pattern){
   DESTROY_ARRAY(pattern, entry_count, entries, pattern_entry)
 }
 void destroy_function_definition(function_definition_t* fn_def){
-
+  destroy_type_identifier(&fn_def->return_type);
   destroy_pattern(&fn_def->match);
 
   if(fn_def->is_IR){

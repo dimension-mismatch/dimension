@@ -210,27 +210,34 @@ void tokenizer_destroy(tokenizer_t* tokenizer){
 
 bool next_char(char* ch, tokenizer_t* tkzr){
   *ch = fgetc(tkzr->file);
-  tkzr->pos.col++;
-  tkzr->pos.offset++;
-  return *ch != EOF;
+  if(*ch != EOF){
+    tkzr->pos.col++;
+    tkzr->pos.offset++;
+    return true;
+  }
+  return false;
 }
 
 void undo_char(char ch, tokenizer_t* tkzr){
   tkzr->pos.col--;
+  tkzr->pos.offset--;
   ungetc(ch, tkzr->file);
 }
 
-char consume_whitespace(tokenizer_t* tkzr){
+char consume_whitespace(tokenizer_t* tkzr, position_t* start_pos){
   char ch;
+  position_t prev_pos = tkzr->pos;
   while(next_char(&ch, tkzr)){
     if(ch == '\n'){
-      tkzr->pos.col = 0;
+      tkzr->pos.col = 1;
       tkzr->pos.line++;
     }
     if(!is_whitespace(ch)){
-      return ch;
+      break;
     }
+    prev_pos = tkzr->pos;
   }
+  *start_pos = prev_pos;
   return ch;
 }
 
@@ -337,8 +344,8 @@ void finish_char(token_t* token, tokenizer_t* tkzr){
 void read_token(token_t* token, tokenizer_t* tkzr){
   *token = (token_t){.length = 0, .content = NULL, .type = TK_NONE};
 
-  char ch = consume_whitespace(tkzr);
-  token->pos = tkzr->pos;
+  char ch = consume_whitespace(tkzr, &token->pos);
+
   if(ch == EOF){
     token->type = TK_NONE;
     return;
@@ -436,7 +443,7 @@ void take_token(tokenizer_t* tkzr){
 
 
 void tokenizer_init(tokenizer_t* tokenizer, FILE* file){
-  tokenizer->pos = (position_t){.col = 0, .line = 1, .offset = 0};
+  tokenizer->pos = (position_t){.col = 1, .line = 1, .offset = 0};
   tokenizer->file = file;
   tokenizer->buffer = calloc(TOKEN_BUFFER_SIZE, sizeof(token_t));
 
@@ -468,4 +475,20 @@ token_t* lookahead_token(tokenizer_t* tkzr, int lookahead){
 
 bool is_asterisk(token_t* token){
   return token->length == 1 && token->type == TK_IDENTIFIER && token->content[0] == '*';
+}
+token_t* next_newline(tokenizer_t* tkzr){
+  token_t* t = current_token(tkzr);
+  while(t->type != TK_ENDLINE && t->type != TK_NONE){
+    t = next_token(tkzr);
+  }
+  return t;
+}
+void tkzr_goto(tokenizer_t* tkzr, position_t dst){
+  tkzr->pos = dst;
+  fseek(tkzr->file, dst.offset, SEEK_SET);
+}
+
+void tokenize_at(token_t* token, tokenizer_t* tkzr, position_t pos){
+  tkzr_goto(tkzr, pos);
+  read_token(token, tkzr);
 }

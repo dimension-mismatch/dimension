@@ -97,3 +97,7 @@ void destroy_token(token_t* token);
 void tokenizer_destroy(tokenizer_t* tokenizer);
 
 bool is_asterisk(token_t* token);
+
+token_t* next_newline(tokenizer_t* tkzr);
+
+void tokenize_at(token_t* token, tokenizer_t* tkzr, position_t pos);

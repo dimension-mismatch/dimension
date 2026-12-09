@@ -3,6 +3,7 @@
 #include <parser/expression.h>
 #include <parser/pattern.h>
 #include <parser/parser.h>
+#include <dimension-IR/ir_parser.h>
 #include <tokens/tokenizer.h>
 
 
@@ -31,7 +32,7 @@ void parse_var_declaration(tokenizer_t* tkzr, context_t* c){
   variable_declaration_t var;
   token_t* t = current_token(tkzr);
   if(t->type != TK_IDENTIFIER){
-    //throw error
+    error(c, t, 0);
   }
   else{
     var.var_name = string_arena_strdup(&c->strings, t->content);
@@ -40,7 +41,7 @@ void parse_var_declaration(tokenizer_t* tkzr, context_t* c){
   t = next_token(tkzr);
 
   if(t->type != TK_DECL){
-    //throw error
+    error(c, t, 1);
   }
   else{
     var.constant_lvl = t->decl_const_lvl;
@@ -71,12 +72,12 @@ void parse_type_of_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* res
   }
 
   if(t->type != TK_VECTOR || !t->is_open){
-    //throw error
+    error(c, t, 2); //TODO: more specific error!
     return;
   }
   t = next_token(tkzr);
 
-  while(true){
+  while(t->type != TK_NONE){
     if(t->type == TK_VECTOR && !t->is_open){
       return;
     }
@@ -95,10 +96,11 @@ void parse_type_of_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* res
       parse_type_of_type_entry(tkzr, c, new);
     }
     else{
-      //throw error
+      error(c, t, 2);
     }
     t = next_token(tkzr);
   }
+  error(c, t, 2);
 }
 
 void parse_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* result){
@@ -106,13 +108,13 @@ void parse_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* result){
 
  
   if(t->type != TK_IDENTIFIER){
-    //throw error
+    error(c, t, 0);
   }
   result->name = string_arena_strdup(&c->strings, t->content);
   t = next_token(tkzr);
 
   if(t->type != TK_DECL){
-    //tc_throw_error(&tc, 1);
+    error(c, t, 1);
   }
   result->const_lvl = t->decl_const_lvl;
   t = next_token(tkzr);
@@ -130,7 +132,7 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
   token_t* t = next_token(tkzr);
 
   if(t->type != TK_TYPE || !t->is_open){
-    //throw error
+    error(c, t, 5);
     return;
   }
   t = next_token(tkzr);
@@ -139,9 +141,12 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
   t = next_token(tkzr);
 
   if(t->type != TK_KEYWORD || !(t->keyword_id == 1 || t->keyword_id == 2)){
-    //throw error
-    destroy_pattern(&dec.match_pattern);
-    return;
+    print_token_with_info(t);
+    printf("\n");
+    error(c, t, 7);
+    // destroy_pattern(&dec.match_pattern);
+    // next_newline(tkzr);
+    // return;
   }
   dec.is_is = (t->keyword_id == 1);
   
@@ -154,9 +159,7 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
 
   pattern_trie_push_type(&c->type_trie, &dec);
 
-  while(t->type != TK_ENDLINE){
-    t = next_token(tkzr);
-  }
+  next_newline(tkzr);
   
 }
 
@@ -185,13 +188,17 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
   bool has_makes = false, has_priority = false, has_does = false;
   while(t->type != TK_ENDLINE){
     if(t->type != TK_KEYWORD){
-      //tc_throw_error(&tc, 12);
+      if(has_does || has_makes){
+        error(c, t, 17);
+        break;
+      }
+      error(c, t, 12);
       break;
     }
     if(t->keyword_id == 5){
       //makes clause
       if(has_makes){
-        //tc_throw_error(&tc, 13);
+        error(c, t, 13);
         break;
       }
       has_makes = true;
@@ -206,14 +213,14 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
         parse_one_line_function_body(tkzr, c, line, &dec.return_type);
       }
       else{
-        //throw error
+        error(c, t, 2); //TODO: MORE SPECIFIC!!
         break;
       }
     }
     else if(t->keyword_id == 7){
       //priority clause
       if(has_priority){
-        //tc_throw_error(&tc, 14);
+        error(c, t, 14);
         break;
       }
       has_priority = true;
@@ -232,7 +239,7 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
     else if(t->keyword_id == 6){
       //does clause
       if(has_does){
-        //tc_throw_error(&tc, 15);
+        error(c, t, 15);
         break;
       }
       has_does = true;
@@ -241,7 +248,7 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
       dec.is_IR = false;
       dec.body = (block_t){.line_count = 0, .lines = NULL};
 
-      if(t->type != TK_BLOCK || t->is_open){
+      if(t->type != TK_BLOCK || !t->is_open){
         expression_t* line = add_line(&dec.body);
         parse_one_line_function_body(tkzr, c, line, &dec.return_type);
         continue;
@@ -250,35 +257,32 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
       t = next_token(tkzr);
       if(t->type == TK_IR){
         dec.is_IR = true;
-        dec.ir = (program_t){.root = {.length = 0, .instructions = NULL,.multiplier = {.type = VAL_LITERAL, .data = 1}}};
-        continue;
+        t = next_token(tkzr);
+        parse_ir(tkzr, c, &dec.ir, registers);
+        t = next_token(tkzr);
+        print_token_with_info(t);
       }
-
-      parse_block(tkzr, c, &dec.body);
-      
-      t = next_token(tkzr);
-        
+      else{
+        parse_block(tkzr, c, &dec.body);
+      }
       
     }
     else{
-      
-      //tc_throw_error(&tc, 12);
+      error(c, t, 12);
       break;
     }
+    t = next_token(tkzr);
   }
 
   context_scope_out(c);
   destroy_register_file(&registers);
   if(!has_does){
     destroy_function_definition(&dec);
-    //throw error: incomplete function
+    
   }
   else{
     pattern_trie_push_function(&c->fn_trie, &dec);
   }
 
-  while(t->type != TK_ENDLINE){
-    t = next_token(tkzr);
-  }
-
+  next_newline(tkzr);
 }

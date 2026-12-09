@@ -28,7 +28,7 @@ int main(int argc, char* argv[]){
   FILE* file;
   file = fopen(argv[1], "r");
   if(file == NULL){
-    printf("Could not read file %s", argv[1]);
+    printf("Could not read file %s\n", argv[1]);
     exit(1);
   }
   
@@ -40,8 +40,8 @@ int main(int argc, char* argv[]){
   block_t ast;
   parse_file(&tkzr, &c, &ast);
  
-
-
+  context_error_printout(&c, &tkzr);
+  
   print_block(&ast, &c);
 
   tokenizer_destroy(&tkzr);

@@ -17,6 +17,7 @@ void parse_line(tokenizer_t* tkzr, context_t* c, expression_t* result){
   construct_sequence(tkzr, c, &seq, TK_ENDLINE);
   build_expression(&seq, &c->fn_trie, result, &return_type);
   destroy_type_identifier(&return_type);
+  sequence_destroy(&seq);
 }
 
 void parse_one_line_function_body(tokenizer_t* tkzr, context_t* c, expression_t* result, type_identifier_t* return_type){
@@ -71,7 +72,7 @@ void parse_dimension_array(tokenizer_t* tkzr, context_t* c, dimension_array_t* r
     else if(t->type == TK_NUMERIC){
       expression_t* new = add_dimension(result);
       if(t->number.type == NUM_FLOAT || t->number.type == NUM_SCI_FLOAT){
-        //tc_throw_error(c, 3);
+        error(c, t, 3);
         init_expression_unsigned(new, 1);
       }
       else{
@@ -80,7 +81,7 @@ void parse_dimension_array(tokenizer_t* tkzr, context_t* c, dimension_array_t* r
       
     }
     else{
-      //tc_throw_error(&tc, 2);
+      error(c, t, 2);
     }
     t = next_token(tkzr);
 
@@ -89,7 +90,7 @@ void parse_dimension_array(tokenizer_t* tkzr, context_t* c, dimension_array_t* r
       break;
     }
     else if(!is_asterisk(t)){
-      //tc_throw_error(c, 4);
+      error(c, t, 4);
     }
     t = next_token(tkzr);
   }
@@ -131,6 +132,7 @@ void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, tok
       next->identifier = string_arena_strdup(&c->strings, t->content);
     }
     else{
+      error(c, t, 2);
       //Throw error (this token can't appear here)
     }
 

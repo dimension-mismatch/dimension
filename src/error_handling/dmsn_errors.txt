@@ -10,7 +10,7 @@
 
 ~ in Type Declaration |@ Expected type label in [Square Brackets] after "type" keyword, but instead found "#T"
 
-~ Empty Pattern |@ Pattern must contain at least one entry: either an identifier, parameter, or sub-pattern
+~ Empty Pattern |@ Pattern must contain at least one entry: either an identifier, parameter, or type label
 
 ~ in Type Declaration |@ Expected either "is" or "has" keyword after type label, but instead found "#T"
 
@@ -40,6 +40,6 @@
 
 ~ Undefined Register |@ Cannot read from register "#T" because it was not yet defined in this scope
 
-~ in IR Instruction |@ Expected Assignment operater "=",  but instead found "#T"
+~ in IR Instruction |@ Expected Assignment operator "=",  but instead found "#T"
 
-~ invalid Instruction Name |@ Expected a name of a valid IR Instruction, but instead fount "#T"
+~ Invalid Instruction Name |@ Expected a name of a valid IR instruction, but instead found "#T"

@@ -52,6 +52,20 @@ int main(int argc, char* argv[]){
   }
   printf("\n");
   tokenizer_destroy(&tkzr);
+
+  fseek(file, 0, SEEK_SET);
+  tokenizer_init(&tkzr, file);
+  for(int i = 0; i < 50; i++){
+    token = next_token(&tkzr);
+    if(token->type == TK_NONE){
+      break;
+    }
+    print_token_with_info(token);
+    printf("\n");
+    
+  }
+  tokenizer_destroy(&tkzr);
+
   
 
 

@@ -44,10 +44,10 @@ void parse_value(tokenizer_t* tkzr, context_t* c, ir_value_t* result, hash_table
   else if(t->type == TK_IDENTIFIER){
     decoded_identifier_t id = decode_identifier(t->content, itable, rf);
     if(id.type == ID_INSTRUCTION){
-      //tc_throw_error(&tc, 19);
+      error(c, t, 19);
     }
     if(id.type == ID_NOT_DEFINED){
-      //tc_throw_error(&tc, 20);
+      error(c, t, 20);
     }
     result->type = VAL_REGISTER;
     result->data = id.data;
@@ -57,7 +57,7 @@ void parse_value(tokenizer_t* tkzr, context_t* c, ir_value_t* result, hash_table
 void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, hash_table_t* itable, register_file_t* rf){
   token_t* t = current_token(tkzr);
   if(t->type != TK_IDENTIFIER){
-    //tc_throw_error(&tc, 18);
+    error(c, t, 18);
     return;
   }
   decoded_identifier_t id = decode_identifier(t->content, itable, rf);
@@ -76,20 +76,18 @@ void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, h
 
     t = next_token(tkzr);
 
-    if(t->type != TK_IDENTIFIER || t->length != 2 || t->content[0] != '='){
-      //tc_throw_error(&tc, 21);
-      return;
+    if(t->type != TK_IDENTIFIER || t->length != 1 || t->content[0] != '='){
+      error(c, t, 21);
     }
 
     t = next_token(tkzr);
     if(t->type != TK_IDENTIFIER){
-      //tc_throw_error(&tc, 22);
-      return;
+      error(c, t, 22);
+
     }
     decoded_identifier_t instr_id = decode_identifier(t->content, itable, rf);
     if(instr_id.type != ID_INSTRUCTION){
-      //tc_throw_error(c, 22);
-      return;
+      error(c, t, 22);
     }
     result->opcode = instr_id.data;
     t = next_token(tkzr);
@@ -100,7 +98,6 @@ void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, h
     t = next_token(tkzr);
   }
   parse_value(tkzr, c, &result->a2, itable, rf);
-  t = next_token(tkzr);
 }
 
 void parse_ir_block(tokenizer_t* tkzr, context_t* c, ir_block_t* result, hash_table_t* itable, register_file_t* reg_array){
@@ -115,8 +112,9 @@ void parse_ir_block(tokenizer_t* tkzr, context_t* c, ir_block_t* result, hash_ta
     result->length++;
     result->instructions = realloc(result->instructions, result->length * sizeof(instruction_t));
     result->instructions[result->length - 1] = instruction;
-    
+    t = next_token(tkzr);
   }
+
 }
 
 void parse_ir(tokenizer_t* tkzr, context_t* c, program_t* result, register_file_t rf){

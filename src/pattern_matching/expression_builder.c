@@ -58,7 +58,6 @@ void build_expression(sequence_t* sequence, pattern_trie_t* fn_trie, expression_
 }
 
 void build_type_id(sequence_t* sequence, pattern_trie_t* type_trie, type_identifier_t* result){
-  result->dimensions = (dimension_array_t){.dimension_count = 0, .dimensions = NULL};
   if(sequence->entry_count == 1){
     sequence_entry_t* entry = sequence->entries;
     if(entry->type == SEQ_EXPRESSION){

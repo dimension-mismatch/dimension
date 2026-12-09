@@ -107,9 +107,11 @@ void print_expression(expression_t* exp, context_t* context){
 
 void print_dimension_array(dimension_array_t* array, context_t* context){
   for(int i = 0; i < array->dimension_count; i++){
-    printf("(");
+    bool wrap = array->dimensions[i].type != EXP_VALUE_LITERAL;
+    if(wrap) printf("(");
     print_expression(array->dimensions + i, context);
-    printf(")" MAGENTA "*" RESET_COLOR);
+    if(wrap) printf(")");
+    printf(MAGENTA "*" RESET_COLOR);
   }
 }
 
@@ -280,7 +282,7 @@ void print_function_definition(function_definition_t* fn_def, context_t* context
   print_type_identifier(&fn_def->return_type, context);
   if(fn_def->is_IR){
     printf("\n   DOES (IR): \n");
-//    print_program(&fn_def->ir);
+    print_program(&fn_def->ir);
   }
   else{
     print_block(&fn_def->body, context);

@@ -12,7 +12,6 @@
 #include <pattern_matching/pattern_sequence.h>
 #include <pattern_matching/expression_builder.h>
 
-
 #include <stdlib.h>
 
 void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result, expression_t* resolution);
@@ -96,7 +95,7 @@ void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* r
       next->identifier = string_arena_strdup(&c->strings, t->content);
     }
     else{
-      //Throw error (this token can't appear here)
+      error(c, t, 2);
     }
 
     t = next_token(tkzr);
@@ -107,6 +106,7 @@ void parse_pattern_type_body(tokenizer_t* tkzr, context_t* c, pattern_type_t* re
   token_t* t = current_token(tkzr);
   if(!(t->type == TK_TYPE && t->is_open)){
     //Throw error, expected '['
+    error(c, t, 4);
     return;
   }
   result->type = TYPE_ID_CALL;
@@ -134,8 +134,7 @@ void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* r
   result->constant_lvl = 1;
   result->type = (pattern_type_t){.type = TYPE_ID_VECTOR, .component_count = 0, .components = NULL};
   if(t->type != TK_IDENTIFIER){
-
-    //tc_throw_error(c, 0);
+    error(c, t, 0);
     return;
   }
   char* name = string_arena_strdup(&c->strings, t->content);
@@ -143,7 +142,7 @@ void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* r
 
   t = next_token(tkzr);
   if(t->type != TK_DECL){
-    //tc_throw_error(c, 1);
+    error(c, t, 1);
   }else{
     result->constant_lvl = t->decl_const_lvl;
   }
@@ -247,12 +246,12 @@ void parse_pattern(tokenizer_t* tkzr, context_t* c, token_type_t end_type, patte
     }
     else if(t->type == end_type){
       if(result->entry_count == 0){
-        //tc_throw_error(&c, 6);
+        error(c, t, 6);
       }
       return;
     }
     else{
-      //tc_throw_error(&c, 2);
+      error(c, t, 2);
     }
     t = next_token(tkzr);
   }

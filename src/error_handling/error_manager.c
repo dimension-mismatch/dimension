@@ -7,12 +7,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define ERROR_FILE_PATH "src/error_handling/dmsn_errors.txt"
+
 void error_manager_init(error_manager_t* new){
   new->err_id_count = 0;
   new->error_count = 0;
   new->errors = NULL;
   new->index = NULL;
-  FILE* file = fopen("src/error_handling/dmsn_errors.txt", "r");
+  FILE* file = fopen(ERROR_FILE_PATH, "r");
   if(file == NULL){
     printf(RED BOLD "Failed to load error handling\n" RESET_COLOR);
     exit(15);
@@ -30,6 +32,7 @@ void error_manager_init(error_manager_t* new){
     }
     newline = (c == '\n');
   }
+  fclose(file);
 }
 
 void throw_error(error_manager_t* errors, int error_num, position_t pos){
@@ -52,11 +55,6 @@ void err_expression_arg(error_manager_t* errors, expression_t* exp){
   err_arg(errors, arg);
 }
 
-void err_token_arg(error_manager_t* errors, token_t* token){
-  error_arg_t arg = {.type = ERR_TOKEN, .token = token};
-  err_arg(errors, arg);
-}
-
 void err_type_arg(error_manager_t* errors, type_identifier_t* type){
   error_arg_t arg = {.type = ERR_TYPE, .type_id = type};
   err_arg(errors, arg);
@@ -68,9 +66,8 @@ void err_function_arg(error_manager_t* errors, int fn_id){
 }
 
 
-void print_error(FILE* error_src_txt, error_manager_t* manager, int error, context_t* context){
+void print_error(FILE* error_src_txt, error_manager_t* manager, int error, tokenizer_t* tkzr){
   error_t err = manager->errors[error];
-  token_t token;
   fseek(error_src_txt, manager->index[err.err_num], SEEK_SET);
   char c;
   printf(RED BOLD);
@@ -97,12 +94,17 @@ void print_error(FILE* error_src_txt, error_manager_t* manager, int error, conte
     else if(c == '#'){
       c = fgetc(error_src_txt);
       if(c == 'T'){
-        printf("%s", token.content);
+        //printf("%s", token.content);
+        token_t t;
+        tokenize_at(&t, tkzr, err.pos);
+        printf("%s", t.content);
+        destroy_token(&t);
+        //printf("[token]");
       }
       if (c == 't'){
         error_arg_t arg = err.arg_v[arg_i];
         if(arg.type == ERR_TYPE){
-          print_type_identifier(arg.type_id, context);
+          //print_type_identifier(arg.type_id, context);
         }
         arg_i++;
       }
@@ -116,12 +118,12 @@ void print_error(FILE* error_src_txt, error_manager_t* manager, int error, conte
   printf("\n\n");
 }
 
-void error_printout(error_manager_t* manager, context_t* context){
+void error_printout(error_manager_t* manager, tokenizer_t* tkzr){
   if(manager->error_count == 0){
     printf(GREEN BOLD "Compile Successful! :)\n" RESET_COLOR);
     return;
   }
-  FILE* error_src_txt = fopen("error_handling/dmsn_errors.txt", "r");
+  FILE* error_src_txt = fopen(ERROR_FILE_PATH, "r");
   printf(RED BOLD "\nCompile Failed\n" RESET_COLOR);
   if(manager->error_count == 1){
     printf("Found 1 Error:\n\n");
@@ -132,8 +134,9 @@ void error_printout(error_manager_t* manager, context_t* context){
   
   for(int i = 0; i < manager->error_count; i++){
     printf(WHITE BOLD "(%d/%d) : " RESET_COLOR, i + 1, manager->error_count);
-    print_error(error_src_txt, manager, i, context);
+    print_error(error_src_txt, manager, i, tkzr);
   }
+  fclose(error_src_txt);
 }
 void destroy_error(error_t* error){
   free(error->arg_v);

@@ -9,7 +9,6 @@
 #include <stdio.h>
 
 void read_until(tokenizer_t* tkzr, context_t* c, block_t* result, token_type_t end_type){
-  context_scope_in(c);
   *result = (block_t){.line_count = 0, .lines = NULL};
   token_t* t = current_token(tkzr);
 
@@ -27,14 +26,18 @@ void read_until(tokenizer_t* tkzr, context_t* c, block_t* result, token_type_t e
     t = next_token(tkzr);
     
   }
+
+}
+
+void parse_file(tokenizer_t* tkzr, context_t* c, block_t* result){
+  context_scope_in(c);
+  read_until(tkzr, c, result, TK_NONE);
   print_context(c);
   context_scope_out(c);
 }
 
-void parse_file(tokenizer_t* tkzr, context_t* c, block_t* result){
-  read_until(tkzr, c, result, TK_NONE);
-}
-
 void parse_block(tokenizer_t* tkzr, context_t* c, block_t* result){
+  context_scope_in(c);
   read_until(tkzr, c, result, TK_BLOCK);
+  context_scope_out(c);
 }
