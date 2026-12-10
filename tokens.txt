@@ -7,6 +7,9 @@ fn k(test :: [15]) makes [8] does {
 
 };
 
+fn (a :: [8]) + (b :: [8]) makes [8] does {};
+
+
 type [k] is [15];
 
 context

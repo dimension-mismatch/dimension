@@ -154,13 +154,10 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
   parse_type_of_type_entry(tkzr, c, &dec.entry);
 
   context_scope_out(c);
-  
-  print_type_declaration(&dec, c);
 
   pattern_trie_push_type(&c->type_trie, &dec);
 
   next_newline(tkzr);
-  
 }
 
 void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){

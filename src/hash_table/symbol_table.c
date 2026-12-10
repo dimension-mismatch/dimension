@@ -121,11 +121,6 @@ void print_symbol_table(symbol_table_t* table){
     printf("%s " BLUE "(%lx)" RESET_COLOR, entry.key, entry.hash);
     printf("\n");
   }
-  printf("scopes: ");
-  for(int i = 0; i < table->scope_depth; i++){
-    printf("%i, ", table->scopes[i]);
-  }
-  printf("\n");
 }
 
 void symbol_table_scope_in(symbol_table_t* table){

@@ -176,7 +176,7 @@ void print_type_declaration(type_declaration_t* typedec, context_t* context){
     printf(" (%lu Bytes)", typedec->size);
     return;
   }
-  printf("\n Size Program: \n");
+ // printf("\n Size Program: \n");
 //  print_program(&typedec->compute_size);
 }
 
@@ -274,20 +274,19 @@ void print_pattern(pattern_t* pattern, context_t* context){
  // printf(" (%i total parameters)", pattern->param_count);
 }
 void print_function_definition(function_definition_t* fn_def, context_t* context){
-  printf(GREEN "FUNCTION: \n" RESET_COLOR);
-  printf("   MATCHES: ");
+  printf(GREEN "FUNCTION: " RESET_COLOR);
   print_pattern(&fn_def->match, context);
-  printf(" (Priority %i)", fn_def->priority);
-  printf("\n   RETURNS: ");
+  printf("  makes: ");
   print_type_identifier(&fn_def->return_type, context);
-  if(fn_def->is_IR){
-    printf("\n   DOES (IR): \n");
-    print_program(&fn_def->ir);
-  }
-  else{
-    print_block(&fn_def->body, context);
-  }
+  printf(" (priority %i)", fn_def->priority);
   
+  // if(fn_def->is_IR){
+  //   printf("\n   DOES (IR): \n");
+  //   print_program(&fn_def->ir);
+  // }
+  // else{
+  //   print_block(&fn_def->body, context);
+  // }
 } 
 
 
@@ -359,13 +358,6 @@ void print_trie_node(pattern_trie_node_t* node, int indent, int** levels, contex
 void print_pattern_trie(pattern_trie_t *trie, context_t* context){
   printf("DEFINITIONS:\n");
   for(int i = 0; i < trie->match_count; i++){
-    if((trie->matches + i)->match){
-      // printf("  ->   ");
-      // print_single_trie_node((trie->matches + i)->match);
-    }
-    else{
-      printf(BLACK BOLD "  Descoped " RESET_COLOR);
-    }
     print_trie_match_result(trie->matches + i, context);
     //printf(RED "   %p" RESET_COLOR, (trie->matches + i)->match);
     printf("\n");

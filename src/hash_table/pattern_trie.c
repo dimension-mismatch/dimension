@@ -37,8 +37,6 @@ void pattern_trie_init(pattern_trie_t* trie){
 
 int push_new_type_lookup(pattern_trie_node_t* node){
   node->lookup_count++;
-  printf("this node now has %i lookups:\n", node->lookup_count);
-
   node->lookups = realloc(node->lookups, node->lookup_count * sizeof(type_lookup_t));
   type_lookup_t* lookup = node->lookups + node->lookup_count - 1;
   *lookup = (type_lookup_t){.count = 0, .match_ids = NULL};
@@ -246,8 +244,6 @@ void pattern_trie_push_function(pattern_trie_t* trie, function_definition_t* fn)
 }
 
 void destroy_type_lookup(type_lookup_t* lookup){
-  printf("lookup with %i indices\n", lookup->count);
-
   free(lookup->match_ids);
   lookup->match_ids = NULL;
   lookup->count = 0;

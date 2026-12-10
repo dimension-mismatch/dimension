@@ -101,9 +101,6 @@ void parse_type_identifier(tokenizer_t* tkzr, context_t* c, type_identifier_t* r
   next_token(tkzr);
   sequence_t seq;
   construct_sequence(tkzr, c, &seq, TK_TYPE);
-  printf("sequence: ");
-  print_sequence(&seq, c);
-  printf("\n");
   build_type_id(&seq, &c->type_trie, result);
   sequence_destroy(&seq);
 }
