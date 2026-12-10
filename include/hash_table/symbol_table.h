@@ -21,7 +21,7 @@ void symbol_table_init(symbol_table_t* table);
 
 void symbol_table_destroy(symbol_table_t* table);
 
-int* symbol_table_lookup(symbol_table_t* table, char* symbol);
+char* symbol_table_lookup(symbol_table_t* table, int id);
 
 int symbol_table_add(symbol_table_t* table, char* symbol);
 

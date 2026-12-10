@@ -78,6 +78,8 @@ int main(){
     symbol_table_scope_out(&st);
     print_symbol_table(&st);
 
+    printf("1 -> %s\n", symbol_table_lookup(&st, 1));
+
 
     symbol_table_destroy(&st);
     

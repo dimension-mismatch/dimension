@@ -44,7 +44,11 @@ void symbol_table_destroy(symbol_table_t* table){
   *table = (symbol_table_t){};
 }
 
-int* symbol_table_lookup(symbol_table_t* table, char* symbol){
+char* symbol_table_lookup(symbol_table_t* table, int symbol){
+  return table->array[table->pop_index[symbol]].key;
+}
+
+int* symbol_table_get(symbol_table_t* table, char* symbol){
   if(table->array_size == 0) return NULL;
   hash_t hash = hash_string(symbol);
   int i = hash % table->array_size;
@@ -96,7 +100,7 @@ int st_insert_and_resize(symbol_table_t* table, char* symbol){
 }
 
 int symbol_table_add(symbol_table_t* table, char* symbol){
-  int* already = symbol_table_lookup(table, symbol);
+  int* already = symbol_table_get(table, symbol);
   if(already) return *already;
 
   
