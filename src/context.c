@@ -3,7 +3,6 @@
 #include <hash_table/pattern_trie.h>
 #include <error_handling/error_manager.h>
 #include <utils/printing.h>
-#include <memory/string_arena.h>
 
 #include <colors.h>
 
@@ -12,21 +11,22 @@
 void context_init(context_t* context){
   pattern_trie_init(&context->fn_trie);
   pattern_trie_init(&context->type_trie);
-  string_arena_init(&context->strings);
+  symbol_table_init(&context->symbols);
   error_manager_init(&context->errors);
+  symbol_table_add(&context->symbols, "");
 }
 
 void context_scope_in(context_t* context){
   pattern_trie_scope_in(&context->fn_trie);
   pattern_trie_scope_in(&context->type_trie);
-  string_arena_scope_in(&context->strings);
 }
 
 void context_scope_out(context_t* context){
   pattern_trie_scope_out(&context->fn_trie);
   pattern_trie_scope_out(&context->type_trie);
-  string_arena_scope_out(&context->strings);
 }
+
+
 
 void error(context_t* context, token_t* t, int error_id){
   printf("error thrown at line: %i, col: %i", t->pos.line, t->pos.col);
@@ -40,7 +40,7 @@ void context_error_printout(context_t* context, tokenizer_t* tkzr){
 void context_destroy(context_t* c){
   destroy_pattern_trie(&c->fn_trie);
   destroy_pattern_trie(&c->type_trie);
-  string_arena_destroy(&c->strings);
+  symbol_table_destroy(&c->symbols);
   destroy_error_manager(&c->errors);
 }
 
@@ -50,6 +50,9 @@ void print_context(context_t* c){
   printf(MAGENTA BOLD "\nFunction Trie:\n" RESET_COLOR);
   print_pattern_trie(&c->fn_trie, c);
   printf("\n");
+
+  printf(MAGENTA BOLD "\nActive Symbols:\n" RESET_COLOR);
+  print_symbol_table(&c->symbols);
 }
 
 type_declaration_t* type_lookup(context_t* context, int type_id){

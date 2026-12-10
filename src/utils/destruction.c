@@ -60,7 +60,7 @@ void destroy_type_declaration(type_declaration_t* typedec){
 }
 
 void destroy_variable_declaration(variable_declaration_t* vardec){
-  vardec->var_name = NULL;
+  vardec->var_name = 0;
   destroy_type_identifier(&vardec->type);
 }
 void destroy_pattern_value(pattern_value_t* pval){

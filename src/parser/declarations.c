@@ -35,7 +35,7 @@ void parse_var_declaration(tokenizer_t* tkzr, context_t* c){
     error(c, t, 0);
   }
   else{
-    var.var_name = string_arena_strdup(&c->strings, t->content);
+    var.var_name = symbol_table_add(&c->symbols, t->content);
   }
     
   t = next_token(tkzr);
@@ -91,7 +91,7 @@ void parse_type_of_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* res
     }
     else if(result->subvector.is_enum){
       type_entry_t* new = add_vector_component(result);
-      new->name = NULL;
+      new->name = 0;
       new->const_lvl = CL_MUTABLE;
       parse_type_of_type_entry(tkzr, c, new);
     }
@@ -110,7 +110,7 @@ void parse_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* result){
   if(t->type != TK_IDENTIFIER){
     error(c, t, 0);
   }
-  result->name = string_arena_strdup(&c->strings, t->content);
+  result->name = symbol_table_add(&c->symbols, t->content);
   t = next_token(tkzr);
 
   if(t->type != TK_DECL){
@@ -176,9 +176,10 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
 
   parse_pattern(tkzr, c, TK_KEYWORD, &dec.match);
   register_file_t registers;
+  register_file_init(&registers);
   for(int i = pattern_trie_current_scope(&c->fn_trie); i < c->fn_trie.match_count; i++){
     if(c->fn_trie.matches[i].type == MATCH_VARIABLE){
-      register_file_push_named(&registers, c->fn_trie.matches[i].vardec.var_name);
+      //register_file_push_named(&registers, c->fn_trie.matches[i].vardec.var_name);
     }
   }
   t = current_token(tkzr);

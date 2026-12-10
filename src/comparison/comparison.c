@@ -97,7 +97,7 @@ bool pattern_entry_compare(pattern_entry_t* a, pattern_entry_t* b){
     if(a->type != b->type) return false;
     switch(a->type){
         case PATTERN_IDENTIFIER:
-            return !strcmp(a->identifier, b->identifier);
+            return a->identifier == b->identifier;
         case PATTERN_TYPE:
             return pattern_type_compare(&a->pattern_type, &b->pattern_type);
         case PATTERN_VARIABLE:

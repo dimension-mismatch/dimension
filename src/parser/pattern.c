@@ -95,7 +95,7 @@ void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* r
     }
     else if(t->type == TK_IDENTIFIER){
       init_p_sequence_identifier_entry(next);
-      next->identifier = string_arena_strdup(&c->strings, t->content);
+      next->identifier = symbol_table_add(&c->symbols, t->content);
     }
     else{
       error(c, t, 2);
@@ -140,7 +140,7 @@ void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* r
     error(c, t, 0);
     return;
   }
-  char* name = string_arena_strdup(&c->strings, t->content);
+  int name = symbol_table_add(&c->symbols, t->content);
 
 
   t = next_token(tkzr);
@@ -227,7 +227,7 @@ void parse_pattern(tokenizer_t* tkzr, context_t* c, token_type_t end_type, patte
       //Takes ownership of token content
       pattern_entry_t* new_entry = add_pattern_entry(result);
 
-      *new_entry = (pattern_entry_t){.type = PATTERN_IDENTIFIER, .identifier = string_arena_enclosing_scope_strdup(&c->strings, t->content)};
+      *new_entry = (pattern_entry_t){.type = PATTERN_IDENTIFIER, .identifier = symbol_table_add(&c->symbols, t->content)};
     }
     else if(t->type == TK_VECTOR && t->is_open){
       pattern_entry_t* new_entry = add_pattern_entry(result);

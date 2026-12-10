@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <colors.h>
 
 #define FILL_FACTOR 0.65
 
@@ -117,7 +118,7 @@ void print_symbol_table(symbol_table_t* table){
   for(int i = 0; i < table->key_count; i++){
     symbol_table_entry_t entry = table->array[table->pop_index[i]];
     printf("%i | ", i);
-    printf("%s (%lx) -> %i", entry.key, entry.hash, entry.value);
+    printf("%s " BLUE "(%lx)" RESET_COLOR, entry.key, entry.hash);
     printf("\n");
   }
   printf("scopes: ");

@@ -39,7 +39,7 @@ int main(int argc, char* argv[]){
   context_init(&c);
   block_t ast;
   parse_file(&tkzr, &c, &ast);
- 
+
   context_error_printout(&c, &tkzr);
   
   //print_block(&ast, &c);

@@ -129,7 +129,7 @@ void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, tok
     }
     else if(t->type == TK_IDENTIFIER){
       init_sequence_identifier_entry(next);
-      next->identifier = string_arena_strdup(&c->strings, t->content);
+      next->identifier = symbol_table_add(&c->symbols, t->content);
     }
     else{
       error(c, t, 2);

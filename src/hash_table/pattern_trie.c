@@ -16,7 +16,7 @@
 
 void trie_node_init(pattern_trie_node_t* node){
   *node = (pattern_trie_node_t){
-    .pattern = {.type = PATTERN_IDENTIFIER, .identifier = NULL},
+    .pattern = {.type = PATTERN_IDENTIFIER, .identifier = 0},
     .children_count = 0,
     .match_index = NO_MATCH,
     .lookup_count = 0
@@ -60,8 +60,8 @@ pattern_trie_node_t* lookup_node(pattern_trie_node_t* node, type_lookup_t* looku
   if(!lookup_index) return NULL; \
   type_lookup_t lookup = NODE->lookups[*lookup_index]; \
 
-pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, char* identifier){
-  int* child_index = get_value_from_key(&node->next_identifiers, identifier);
+pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, int identifier){
+  int* child_index = get_value_from_int(&node->next_identifiers, identifier);
   if(!child_index) return NULL;
   return node->children[*child_index];
 }
@@ -192,7 +192,7 @@ void pattern_trie_push_pattern(pattern_trie_t* trie, pattern_t* pattern, trie_ma
     pattern_entry_t* entry = pattern->entries + entry_index;
     switch(entry->type){
       case PATTERN_IDENTIFIER:
-        hash_key_value(&node->next_identifiers, entry->identifier, node->children_count);
+        hash_int_value(&node->next_identifiers, entry->identifier, node->children_count);
         break;
       case PATTERN_VARIABLE:
       case PATTERN_TYPE: {
@@ -257,7 +257,7 @@ void destroy_pattern_trie_node(pattern_trie_node_t* node){
   DESTROY_ARRAY(node, lookup_count, lookups, type_lookup)
 
   destroy_pattern_entry(&node->pattern);
-  destroy_hash_table(&node->next_identifiers);
+  destroy_int_hash_table(&node->next_identifiers);
   destroy_int_hash_table(&node->next_parameters);
   destroy_int_hash_table(&node->next_pattern_types);
   for(int i = 0; i < node->children_count; i++){
@@ -333,9 +333,8 @@ void pattern_trie_pop_pattern(pattern_trie_t* trie, int match_to_remove){
   int child_index = 0;
   switch(slice_pattern->type){
     case PATTERN_IDENTIFIER:  
-      printf("id: %s\n", slice_pattern->identifier);
-      child_index = *get_value_from_key(&node->next_identifiers, slice_pattern->identifier);
-      remove_key_value(&node->next_identifiers, slice_pattern->identifier);
+      child_index = *get_value_from_int(&node->next_identifiers, slice_pattern->identifier);
+      remove_int_value(&node->next_identifiers, slice_pattern->identifier);
       
       break;
     case PATTERN_VARIABLE:

@@ -27,12 +27,10 @@ $(BUILD)/%.o : $(SRC)/%.c $(INCLUDE)/%.h
 
 
 clean :
-	rm -f *.o
-	rm -f validator/*.o
-	rm -f hash_table/*.o
-	rm -f error_handling/*.o
-	rm -f dimension-IR/*.o
+	rm -rf build
 	rm -rf dmsn.dSYM
+	rm -f dmsn
+	rm -f hashtest
 
 hashtest : $(TESTS)/hashtest.c $(BUILD)/hash_table/hash_table.o $(BUILD)/hash_table/fnv_hash.o $(BUILD)/hash_table/symbol_table.o
 	$(CC) $(CFLAGS) -o $@ $^

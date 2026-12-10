@@ -98,10 +98,9 @@ typedef struct type_identifier{
 }type_identifier_t;
 
 typedef struct variable_declaration{
-  char* var_name;
+  int var_name;
   const_lvl_t constant_lvl;
-  type_identifier_t 
-  type;
+  type_identifier_t type;
 }variable_declaration_t;
 
 
@@ -156,7 +155,7 @@ typedef struct pattern_entry{
   pattern_entry_type_t type;
   union{
     pattern_variable_t variable;
-    char* identifier;
+    int identifier;
     pattern_type_t pattern_type;
   };
 }pattern_entry_t;
@@ -171,7 +170,7 @@ typedef struct pattern{
 
 typedef struct type_entry{
   bool is_vector;
-  char* name;
+  int name;
   const_lvl_t const_lvl;
   union{
     type_identifier_t base;

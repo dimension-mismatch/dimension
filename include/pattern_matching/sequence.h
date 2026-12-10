@@ -14,7 +14,7 @@ typedef struct{
   sequence_entry_type_t type;
   union{
     int empty_jump;
-    char* identifier;
+    int identifier;
     struct{
       expression_t* exp;
       type_identifier_t* return_type;

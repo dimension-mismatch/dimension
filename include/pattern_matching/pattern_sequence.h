@@ -19,7 +19,7 @@ typedef struct{
       pattern_type_t* type_id;
       type_identifier_t* resolution;
     };
-    char* identifier;
+    int identifier;
     struct{
       pattern_type_t* return_type;
       expression_t* base_value;

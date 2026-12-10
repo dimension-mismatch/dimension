@@ -211,7 +211,7 @@ void print_sequence_entry(sequence_entry_t* entry, context_t* context){
       print_type_identifier(entry->return_type, context);
       break;
     case SEQ_IDENTIFIER:
-      printf(BLACK "\"%s\"" RESET_COLOR, entry->identifier);
+      printf(BLACK "\"%s\"" RESET_COLOR, symbol_table_lookup(&context->symbols, entry->identifier));
       break;
     case SEQ_TYPE_ID:
       print_type_identifier(entry->type_id, context);

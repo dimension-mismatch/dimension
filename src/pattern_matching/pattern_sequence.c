@@ -235,7 +235,7 @@ void print_p_sequence_entry(p_sequence_entry_t* entry, context_t* context){
       printf(")");
       break;
     case PSEQ_IDENTIFIER:
-      printf(BLACK "\"%s\"" RESET_COLOR, entry->identifier);
+      printf(BLACK "\"%s\"" RESET_COLOR, symbol_table_lookup(&context->symbols, entry->identifier));
       break;
     case PSEQ_TYPE_ID:
       print_pattern_type(entry->type_id, context);

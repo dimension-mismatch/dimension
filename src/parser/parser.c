@@ -12,6 +12,7 @@ void read_until(tokenizer_t* tkzr, context_t* c, block_t* result, token_type_t e
   *result = (block_t){.line_count = 0, .lines = NULL};
   token_t* t = current_token(tkzr);
   context_scope_in(c);
+  symbol_table_scope_in(&c->symbols);
 
   while(t->type != TK_NONE && t->type != end_type){
     if(t->type == TK_KEYWORD && t->keyword_id == 9){
@@ -31,6 +32,7 @@ void read_until(tokenizer_t* tkzr, context_t* c, block_t* result, token_type_t e
     
   }
   context_scope_out(c);
+  symbol_table_scope_out(&c->symbols);
 }
 
 void parse_file(tokenizer_t* tkzr, context_t* c, block_t* result){

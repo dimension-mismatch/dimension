@@ -22,9 +22,9 @@ typedef struct type_lookup{
 
 typedef struct pattern_trie_node{
   pattern_entry_t pattern;
-  hash_table_t next_parameters;
-  hash_table_t next_identifiers;
-  hash_table_t next_pattern_types;
+  int_hash_table_t next_parameters;
+  int_hash_table_t next_identifiers;
+  int_hash_table_t next_pattern_types;
   int children_count;
   struct pattern_trie_node** children;
   struct pattern_trie_node* parent;
@@ -68,7 +68,7 @@ void pattern_trie_push_function(pattern_trie_t* trie, function_definition_t* fn)
 
 void pattern_trie_push_variable(pattern_trie_t* trie, variable_declaration_t* var);
 
-pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, char* identifier);
+pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, int identifier);
 
 pattern_trie_node_t* pattern_trie_node_match_type_identifier(pattern_trie_node_t* node, type_identifier_t* typeid);
 

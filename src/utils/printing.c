@@ -98,8 +98,8 @@ void print_expression(expression_t* exp, context_t* context){
       printf(")");
       break;
     case EXP_READ_VAR:{
-      char* name = variable_lookup(context, exp->read_var_id)->var_name;
-      printf(GREEN "%s" RESET_COLOR, name);
+      int name = variable_lookup(context, exp->read_var_id)->var_name;
+      printf(GREEN "%s" RESET_COLOR, symbol_table_lookup(&context->symbols, name));
       break;
     } 
   }
@@ -145,7 +145,7 @@ void print_type_identifier(type_identifier_t* type, context_t* context){
 
 void print_type_entry(type_entry_t* entry, context_t* context){
   if(entry->name){
-    printf(MAGENTA "%s" BLUE, entry->name);
+    printf(MAGENTA "%s" BLUE, symbol_table_lookup(&context->symbols, entry->name));
     for(int i = 0; i < entry->const_lvl + 1; i++){
       printf(":");
     }
@@ -183,7 +183,7 @@ void print_type_declaration(type_declaration_t* typedec, context_t* context){
 void print_variable_declaration(variable_declaration_t* vardec, context_t* context){
   if(!vardec) return;
   if(vardec->var_name){
-    printf(MAGENTA "%s " RESET_COLOR BLUE, vardec->var_name);
+    printf(MAGENTA "%s " RESET_COLOR BLUE, symbol_table_lookup(&context->symbols, vardec->var_name));
     for(int i = 0; i < vardec->constant_lvl + 1; i++){
       printf(":");
     }
@@ -253,7 +253,7 @@ void print_pattern_entry(pattern_entry_t* pentry, context_t* context){
   if(!pentry) return;
   switch(pentry->type){
     case PATTERN_IDENTIFIER: {
-      printf(WHITE "%s" RESET_COLOR, pentry->identifier);
+      printf(WHITE "%s" RESET_COLOR, symbol_table_lookup(&context->symbols, pentry->identifier));
       break;
     }
     case PATTERN_VARIABLE:

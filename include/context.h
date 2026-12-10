@@ -2,13 +2,13 @@
 
 #include <hash_table/pattern_trie.h>
 #include <constructs.h>
-#include <memory/string_arena.h>
 #include <error_handling/error_manager.h>
+#include <hash_table/symbol_table.h>
 
 typedef struct{
   pattern_trie_t fn_trie;
   pattern_trie_t type_trie;
-  string_arena_t strings;
+  symbol_table_t symbols;
   error_manager_t errors;
 }context_t;
 
