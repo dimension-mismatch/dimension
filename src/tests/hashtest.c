@@ -1,4 +1,5 @@
 #include <hash_table/hash_table.h>
+#include <hash_table/symbol_table.h>
 #include <stdio.h>
 
 int main(){
@@ -64,7 +65,21 @@ int main(){
     destroy_int_hash_table(&int_table);
 
 
+    symbol_table_t st;
+    symbol_table_init(&st);
+    symbol_table_add(&st, "hello world");
+    symbol_table_add(&st, "string2");
+    symbol_table_scope_in(&st);
 
+    symbol_table_add(&st, "b");
+    symbol_table_add(&st, "w");
+    print_symbol_table(&st);
+
+    symbol_table_scope_out(&st);
+    print_symbol_table(&st);
+
+
+    symbol_table_destroy(&st);
     
 
 }

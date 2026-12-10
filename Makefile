@@ -34,7 +34,7 @@ clean :
 	rm -f dimension-IR/*.o
 	rm -rf dmsn.dSYM
 
-hashtest : $(TESTS)/hashtest.c $(BUILD)/hash_table/hash_table.o
+hashtest : $(TESTS)/hashtest.c $(BUILD)/hash_table/hash_table.o $(BUILD)/hash_table/fnv_hash.o $(BUILD)/hash_table/symbol_table.o
 	$(CC) $(CFLAGS) -o $@ $^
 
 sequencetest : $(TESTS)/sequencetest.c $(BUILD)/tokenizer.o $(BUILD)/hash_table/hash_table.o \

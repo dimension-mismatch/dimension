@@ -6,9 +6,6 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-#define FNV_PRIME 1099511628211
-#define FNV_OFFSET 1469598103934665603
-
 #define FILL_FACTOR 0.65
 
 #define TOMBSTONE 1
@@ -29,60 +26,6 @@ int dec_index(int i, int length){
   return ((i == 0)? length : i) - 1;
 }
 
-void hash_push_int(hash_t* hash, uint64_t data){
-  *hash = *hash ^ data;
-  *hash *= FNV_PRIME;
-}
-
-void hash_push_string(hash_t* hash, const char* str){
-  bool done = false;
-  while(!done){
-    hash_t next_chunk = 0;
-    for(int i = 0; i < 8; i++){
-      if(*str == '\0'){
-        done = true;
-        break;
-      }
-      next_chunk = (next_chunk << 8) | *str;
-      str++;
-    }
-    hash_push_int(hash, next_chunk);
-  }
-}
-
-hash_t hash_string(const char* input){
-  hash_t h = FNV_OFFSET;
-  hash_push_string(&h, input);
-  return (h < 2)? 2 : h;
-}
-
-void hash_init(hash_t* hash){
-  *hash = FNV_OFFSET;
-}
-
-
-
-
-void hash_push_data(hash_t* hash, const void* data, size_t bytes){
-  uint64_t* dp = (uint64_t*)data;
-  for(int i = 0; i < bytes / 8; i++, dp++){
-    hash_push_int(hash, *dp);
-  }
-  
-  if(bytes % 8 != 0){
-    uint64_t extra = 0;
-    uint8_t* dp2 = (uint8_t*)dp;
-    for(int i = 0; i < bytes % 8; i++, dp2++){
-      extra = (extra << 8) | *dp2;
-    }
-    hash_push_int(hash, extra);
-  }
-}
-
-uint64_t hash_int(int input){
-  hash_t h = FNV_OFFSET + input * FNV_PRIME;
-  return (h < 2)? 2 : h;
-}
 
 void init_hash_table(hash_table_t* table){
   table->array = NULL;
@@ -110,7 +53,7 @@ void insert_hash_entry(struct hash_entry* array, int length, struct hash_entry e
   int i = entry.hash % length;
   while(is_occupied(array[i])){
     if(entry.hash == array[i].hash && !strcmp(entry.key, array[i].key)){
-
+      return;
     }
     i = inc_index(i, length);
   }
@@ -133,8 +76,7 @@ void rehash_table(hash_table_t* table, int size){
 void insert_entry_and_resize(hash_table_t* table, struct hash_entry entry){
   table->key_count++;
   if(table->array_size == 0){
-    table->array_size = 8;
-    table->array = calloc(table->array_size, sizeof(struct hash_entry));
+    rehash_table(table, 8);
   }
   else if(table->key_count > table->array_size * FILL_FACTOR){
     rehash_table(table, 2 * table->array_size);

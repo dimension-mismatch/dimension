@@ -2,10 +2,9 @@ type [p] is oneof (a :: [1], b :: (c :: 2*[4] d :: 2*[7]));
 
 
 
-fn k(v :: [15]) makes [8] does {
+fn k(test :: [15]) makes [8] does {
   type [local] is [5];
-
+  context
 };
 
-  context
 
