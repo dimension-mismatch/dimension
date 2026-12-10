@@ -6,6 +6,7 @@
 #include <hash_table/pattern_trie.h>
 #include <utils/initialization.h>
 #include <utils/destruction.h>
+#include <utils/duplication.h>
 
 #include <pattern_matching/expression_builder.h>
 #include <pattern_matching/sequence.h>
@@ -77,8 +78,7 @@ void build_type_id(sequence_t* sequence, pattern_trie_t* type_trie, type_identif
 
 }
 
-void build_pattern_type(p_sequence_t* sequence, pattern_trie_t* type_trie, pattern_type_t* result){
-  result->dimensions = (pattern_dimension_array_t){.dimension_count = 0, .dimensions = NULL};
+void build_pattern_type(p_sequence_t* sequence, pattern_trie_t* type_trie, pattern_type_t* result, type_identifier_t* resolution){
   if(sequence->entry_count == 1){
     p_sequence_entry_t* entry = sequence->entries;
     if(entry->type == PSEQ_EXPRESSION){
@@ -88,6 +88,9 @@ void build_pattern_type(p_sequence_t* sequence, pattern_trie_t* type_trie, patte
         result->size = malloc(sizeof(pattern_value_t));
         *result->size = (pattern_value_t){.is_param = false, .base_value = *exp};
 
+        resolution->type = TYPE_ID_RAW_BITS;
+        copy_expression(&resolution->size, exp);
+  
         free(exp);
         destroy_pattern_type(entry->return_type);
         free(entry->return_type);
@@ -95,7 +98,9 @@ void build_pattern_type(p_sequence_t* sequence, pattern_trie_t* type_trie, patte
       }
     }
   }
+  
   init_pattern_type_raw_bits(result, 17);
+  init_type_identifier_raw_bits(resolution, 17);
   
 }
 

@@ -6,8 +6,8 @@
 #include <tokens/tokenizer.h>
 #include <hash_table/hash_table.h>
 
-const int keyword_count = 9;
-const char* keywords[] = {"type","is",  "has","oneof", "fn", "makes", "does", "priority", "return"};
+const int keyword_count = 10;
+const char* keywords[] = {"type","is",  "has","oneof", "fn", "makes", "does", "priority", "return", "context"};
 
 bool is_numeric(char c){
   return '0' <= c && c <= '9';

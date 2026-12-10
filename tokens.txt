@@ -1,8 +1,11 @@
 type [p] is oneof (a :: [1], b :: (c :: 2*[4] d :: 2*[7]));
 
-fn k(v :: [p]) makes [8] does {~
-  a = + 3 v
-  b = - 4 a
-  result = && a b
 
-~};
+
+fn k(v :: [15]) makes [8] does {
+  type [local] is [5];
+
+};
+
+  context
+

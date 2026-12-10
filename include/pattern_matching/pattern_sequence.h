@@ -15,7 +15,10 @@ typedef struct{
   p_sequence_entry_type_t type;
   union{
     int empty_jump;
-    pattern_type_t* type_id;
+    struct{
+      pattern_type_t* type_id;
+      type_identifier_t* resolution;
+    };
     char* identifier;
     struct{
       pattern_type_t* return_type;

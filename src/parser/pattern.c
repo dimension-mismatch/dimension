@@ -14,6 +14,8 @@
 
 #include <stdlib.h>
 
+
+
 void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result, expression_t* resolution);
 void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result);
 void parse_pattern_type(tokenizer_t* tkzr, context_t* c, pattern_type_t* result, type_identifier_t* resolution);
@@ -24,7 +26,7 @@ void parse_pattern_dimension_array(tokenizer_t* tkzr, context_t* c, pattern_dime
   *result = (pattern_dimension_array_t){.dimension_count = 0, .dimensions = NULL};
 
   token_t* t = current_token(tkzr);
-  while(true){
+  while(t->type != TK_NONE){
     //dimensions may be defined with an expression or declared as a pattern variable
     if(t->type == TK_VECTOR && t->is_open){
       t = next_token(tkzr);
@@ -59,7 +61,7 @@ void parse_pattern_dimension_array(tokenizer_t* tkzr, context_t* c, pattern_dime
   }
 }
 
-void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* result, token_type_t end_type, type_identifier_t* resolution){
+void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* result, token_type_t end_type){
   p_sequence_init(result);
   token_t* t = current_token(tkzr);
 
@@ -83,7 +85,8 @@ void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* r
     }
     else if(t->type == TK_TYPE && t->is_open){
       init_p_sequence_type_identifier_entry(next);
-      parse_pattern_type_body(tkzr, c, next->type_id, resolution);
+      next->type_id->dimensions = (pattern_dimension_array_t){.dimensions = NULL, .dimension_count = 0};
+      parse_pattern_type_body(tkzr, c, next->type_id, next->resolution);
     }
     else if(t->type == TK_NUMERIC || t->type == TK_STRING || t->type == TK_CHAR){
       init_p_sequence_expression_entry(next);
@@ -113,8 +116,8 @@ void parse_pattern_type_body(tokenizer_t* tkzr, context_t* c, pattern_type_t* re
   result->is_param = false;
   t = next_token(tkzr);
   p_sequence_t seq;
-  construct_pattern_sequence(tkzr, c, &seq, TK_TYPE, resolution);
-  build_pattern_type(&seq, &c->type_trie, result);
+  construct_pattern_sequence(tkzr, c, &seq, TK_TYPE);
+  build_pattern_type(&seq, &c->type_trie, result, resolution);
 
   p_sequence_destroy(&seq);
 }
@@ -175,6 +178,7 @@ void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t
   expression_t resolution;
   parse_pattern_vardec(tkzr, c, result, &resolution);
   destroy_expression(&resolution);
+
 
   token_t* t = next_token(tkzr);
   if(t->type == TK_FORCE_EXP_END){

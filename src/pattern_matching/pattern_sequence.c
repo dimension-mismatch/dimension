@@ -32,6 +32,7 @@ void init_p_sequence_expression_entry(p_sequence_entry_t* entry){
 void init_p_sequence_type_identifier_entry(p_sequence_entry_t* entry){
   entry->type = PSEQ_TYPE_ID;
   entry->type_id = malloc(sizeof(pattern_type_t));
+  entry->resolution = malloc(sizeof(type_identifier_t));
 }
 
 void init_p_sequence_identifier_entry(p_sequence_entry_t* entry){

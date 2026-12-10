@@ -11,9 +11,13 @@
 void read_until(tokenizer_t* tkzr, context_t* c, block_t* result, token_type_t end_type){
   *result = (block_t){.line_count = 0, .lines = NULL};
   token_t* t = current_token(tkzr);
+  context_scope_in(c);
 
   while(t->type != TK_NONE && t->type != end_type){
-    if(detect_fn_declaration(tkzr)){
+    if(t->type == TK_KEYWORD && t->keyword_id == 9){
+      print_context(c);
+    }
+    else if(detect_fn_declaration(tkzr)){
       parse_fn_declaration(tkzr, c);
     }
     else if(detect_type_declaration(tkzr)){
@@ -26,18 +30,15 @@ void read_until(tokenizer_t* tkzr, context_t* c, block_t* result, token_type_t e
     t = next_token(tkzr);
     
   }
-
+  context_scope_out(c);
 }
 
 void parse_file(tokenizer_t* tkzr, context_t* c, block_t* result){
-  context_scope_in(c);
   read_until(tkzr, c, result, TK_NONE);
-  print_context(c);
-  context_scope_out(c);
+  
+  
 }
 
 void parse_block(tokenizer_t* tkzr, context_t* c, block_t* result){
-  context_scope_in(c);
   read_until(tkzr, c, result, TK_BLOCK);
-  context_scope_out(c);
 }

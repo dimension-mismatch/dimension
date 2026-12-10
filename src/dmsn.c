@@ -42,7 +42,7 @@ int main(int argc, char* argv[]){
  
   context_error_printout(&c, &tkzr);
   
-  print_block(&ast, &c);
+  //print_block(&ast, &c);
 
   tokenizer_destroy(&tkzr);
   context_destroy(&c);
