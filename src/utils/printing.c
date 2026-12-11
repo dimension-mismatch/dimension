@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <hash_table/construct_hashing.h>
 
 void print_block(block_t* block, context_t* context){
   if(!block) return;
@@ -212,6 +213,7 @@ void print_pattern_type(pattern_type_t* ptype, context_t* context){
   if(!ptype) return;
   print_pattern_dimension_array(&ptype->dimensions, context);
   if(ptype->is_param){
+    printf("[:::]");
     return;
   }
   switch(ptype->type){

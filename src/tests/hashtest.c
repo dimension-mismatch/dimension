@@ -82,6 +82,17 @@ int main(){
 
 
     symbol_table_destroy(&st);
-    
 
+    int_hash_table_t ih;
+
+    init_hash_table(&ih);
+    hash_t h = hash_int(7);
+
+    printf("%lx\n", h);
+    hash_hash_value(&ih, h, 8);
+
+    printf("%i\n", *get_value_from_hash(&ih, h));
+    
+    print_hash_table(&ih);
+    destroy_hash_table(&ih);
 }

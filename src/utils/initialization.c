@@ -107,6 +107,7 @@ void init_type_identifier_raw_bits(type_identifier_t* type, uint64_t size){
     .type = TYPE_ID_RAW_BITS,
   };
   init_expression_int(&type->size, size);
+  hash_type_identifier(type);
 }
 
 void init_type_identifier_vector(type_identifier_t* type, uint16_t arg_c){
@@ -137,6 +138,7 @@ void init_pattern_type_raw_bits(pattern_type_t* type, uint64_t size){
   };
   type->size->is_param = false;
   init_expression_unsigned(&type->size->base_value, size);
+  hash_pattern_type(type);
 }
 
 
@@ -178,4 +180,5 @@ void patternify_type_id(pattern_type_t* result, type_identifier_t* type){
       }
       break;
   }
+  hash_pattern_type(result);
 }

@@ -56,3 +56,10 @@ void hash_int_value(int_hash_table_t *table, int key, int value);
 void remove_int_value(int_hash_table_t *table, int key);
 
 int *get_value_from_int(int_hash_table_t *table, int key);
+
+
+void hash_hash_value(int_hash_table_t* table, hash_t hash, int value);
+
+void remove_hash_value(int_hash_table_t* table, hash_t hash);
+
+int* get_value_from_hash(int_hash_table_t* table, hash_t hash);

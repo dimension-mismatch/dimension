@@ -111,6 +111,7 @@ typedef struct pattern_dimension_array{
 }pattern_dimension_array_t;
 
 typedef struct pattern_type{
+  hash_t hash;
   bool is_param;
   type_id_type type;
   union{

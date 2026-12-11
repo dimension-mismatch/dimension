@@ -50,10 +50,10 @@ void hash_push_data(hash_t* hash, const void* data, size_t bytes){
 hash_t hash_string(const char* input){
   hash_t h = FNV_OFFSET;
   hash_push_string(&h, input);
-  return (h < 2)? 2 : h;
+  return h;
 }
 
 hash_t hash_int(int input){
   hash_t h = FNV_OFFSET + input * FNV_PRIME;
-  return (h < 2)? 2 : h;
+  return h;
 }

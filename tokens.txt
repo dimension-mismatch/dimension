@@ -1,15 +1,10 @@
-type [p] is [4];
+
+fn (a :: [8]) + (b :: [8]) makes [8] does {
 
 
+  type [T] is [67];
 
-fn k(test :: [15]) makes [8] does {
-  type [local] is [5];
-
+  context
 };
 
-fn (a :: [8]) + (b :: [8]) makes [8] does {};
 
-
-type [k] is [15];
-
-context

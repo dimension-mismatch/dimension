@@ -92,6 +92,7 @@ void copy_pattern_dimension_array(pattern_dimension_array_t* new, pattern_dimens
 
 void copy_pattern_type(pattern_type_t* new, pattern_type_t* ptype){
   new->is_param = ptype->is_param;
+  new->hash = ptype->hash;
   copy_pattern_dimension_array(&new->dimensions, &ptype->dimensions);
   
   if(new->is_param){

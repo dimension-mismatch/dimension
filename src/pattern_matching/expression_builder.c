@@ -4,6 +4,7 @@
 #include <constructs.h>
 
 #include <hash_table/pattern_trie.h>
+#include <hash_table/construct_hashing.h>
 #include <utils/initialization.h>
 #include <utils/destruction.h>
 #include <utils/duplication.h>
@@ -66,6 +67,7 @@ void build_type_id(sequence_t* sequence, pattern_trie_t* type_trie, type_identif
       if(exp->type == EXP_VALUE_LITERAL && exp->value_literal.type == VAL_UNSIGNED){
         result->type = TYPE_ID_RAW_BITS;
         result->size = *exp;
+        hash_type_identifier(result);
         free(exp);
         destroy_type_identifier(entry->return_type);
         free(entry->return_type);
@@ -90,7 +92,9 @@ void build_pattern_type(p_sequence_t* sequence, pattern_trie_t* type_trie, patte
 
         resolution->type = TYPE_ID_RAW_BITS;
         copy_expression(&resolution->size, exp);
-  
+        
+        hash_pattern_type(result);
+        hash_type_identifier(resolution);
         free(exp);
         destroy_pattern_type(entry->return_type);
         free(entry->return_type);
@@ -98,7 +102,7 @@ void build_pattern_type(p_sequence_t* sequence, pattern_trie_t* type_trie, patte
       }
     }
   }
-  
+
   init_pattern_type_raw_bits(result, 17);
   init_type_identifier_raw_bits(resolution, 17);
   

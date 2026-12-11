@@ -114,6 +114,7 @@ bool pattern_dimension_array_compare(pattern_dimension_array_t* a, pattern_dimen
 }
 
 bool pattern_type_compare(pattern_type_t* a, pattern_type_t* b){
+    if(a->hash != b->hash) return false;
     if(a->is_param != b->is_param) return false;
     if(a->type != b->type) return false;
 

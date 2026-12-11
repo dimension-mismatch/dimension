@@ -26,6 +26,9 @@ int dec_index(int i, int length){
   return ((i == 0)? length : i) - 1;
 }
 
+hash_t clean_hash(hash_t hash){
+  return hash < 2 ? 2 : hash;
+}
 
 void init_hash_table(hash_table_t* table){
   table->array = NULL;
@@ -85,7 +88,7 @@ void insert_entry_and_resize(hash_table_t* table, struct hash_entry entry){
 }
 
 void hash_key_value(hash_table_t* table, const char* key, int value){
-  struct hash_entry new_entry = {.hash = hash_string(key), .key = strdup(key), .value = value};
+  struct hash_entry new_entry = {.hash = clean_hash(hash_string(key)), .key = strdup(key), .value = value};
   insert_entry_and_resize(table, new_entry);
 }
 
@@ -109,7 +112,7 @@ void clear_entry(hash_table_t* table, int index){
 }
 
 void remove_key_value(hash_table_t *table, const char *key){
-  hash_t hash = hash_string(key);
+  hash_t hash = clean_hash(hash_string(key));
   int i = hash % table->array_size;
   struct hash_entry entry;
 
@@ -127,7 +130,7 @@ void remove_key_value(hash_table_t *table, const char *key){
 
 int* get_value_from_key(hash_table_t* table, const char* key){
   if(table->array_size == 0) return NULL;
-  hash_t hash = hash_string(key);
+  hash_t hash = clean_hash(hash_string(key));
   int i = hash % table->array_size;
   struct hash_entry entry;
   while(is_occupied(entry = table->array[i])){
@@ -173,12 +176,13 @@ void destroy_int_hash_table(int_hash_table_t *table){
 }
 
 void hash_int_value(int_hash_table_t *table, int key, int value){
-  struct hash_entry new_entry = {.hash = hash_int(key), .int_key = key, .value = value};
+  struct hash_entry new_entry = {.hash = clean_hash(hash_int(key)), .int_key = key, .value = value};
   insert_entry_and_resize(table, new_entry);
 }
 
 void remove_int_value(int_hash_table_t *table, int key){
-  hash_t hash = hash_int(key);
+  if(table->array_size == 0) return;
+  hash_t hash = clean_hash(hash_int(key));
   int i = hash % table->array_size;
   struct hash_entry entry;
 
@@ -193,11 +197,45 @@ void remove_int_value(int_hash_table_t *table, int key){
 
 int *get_value_from_int(int_hash_table_t *table, int key){
   if(table->array_size == 0) return NULL;
-  hash_t hash = hash_int(key);
+  hash_t hash = clean_hash(hash_int(key));
   int i = hash % table->array_size;
   struct hash_entry entry;
   while(is_occupied(entry = table->array[i])){
     if(key == entry.int_key){
+      return &(table->array[i].value);
+    }
+    i = inc_index(i, table->array_size);
+  }
+  return NULL;
+}
+
+void hash_hash_value(int_hash_table_t* table, hash_t hash, int value){
+  struct hash_entry new_entry = {.hash = clean_hash(hash), .int_key = 0, .value = value};
+  insert_entry_and_resize(table, new_entry);
+}
+
+void remove_hash_value(int_hash_table_t* table, hash_t hash){
+  if(table->array_size == 0) return;
+  hash_t h = clean_hash(hash);
+  int i = h % table->array_size;
+  struct hash_entry entry;
+
+  while(is_occupied(entry = table->array[i])){
+    if(h == entry.hash){
+      clear_entry(table, i);
+      break;
+    }
+    i = inc_index(i, table->array_size);
+  }
+}
+
+int* get_value_from_hash(int_hash_table_t* table, hash_t hash){
+  if(table->array_size == 0) return NULL;
+  hash_t h = clean_hash(hash);
+  int i = h % table->array_size;
+  struct hash_entry entry;
+  while(is_occupied(entry = table->array[i])){
+    if(h == entry.hash){
       return &(table->array[i].value);
     }
     i = inc_index(i, table->array_size);
