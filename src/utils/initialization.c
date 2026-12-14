@@ -121,18 +121,20 @@ void init_type_identifier_vector(type_identifier_t* type, uint16_t arg_c){
 
 void init_pattern_type_call(pattern_type_t* type, uint16_t type_id, uint8_t arg_c, uint8_t type_arg_c){
   *type = (pattern_type_t){
+  .dimensions = {.dimension_count = 0, .dimensions = NULL},
   .is_param = false,
   .type = TYPE_ID_CALL, 
   .type_id = type_id,
   .exp_count = arg_c,
   .type_count = type_arg_c,
-  .exp_args = malloc(arg_c * sizeof(expression_t)),
-  .type_args = malloc(type_arg_c * sizeof(type_identifier_t))};
+  .exp_args = malloc(arg_c * sizeof(pattern_value_t)),
+  .type_args = malloc(type_arg_c * sizeof(pattern_type_t))};
 }
 
 
 void init_pattern_type_raw_bits(pattern_type_t* type, uint64_t size){
   *type = (pattern_type_t){
+    .dimensions = {.dimension_count = 0, .dimensions = NULL},
     .type = TYPE_ID_RAW_BITS, 
     .size = malloc(sizeof(pattern_value_t))
   };
@@ -153,9 +155,12 @@ void patternify_dimension_array(pattern_dimension_array_t* result, dimension_arr
   for(int i = 0; i < result->dimension_count; i++){
     patternify_expression(result->dimensions + i, array->dimensions + i);
   }
+  free(array->dimensions);
+  array->dimension_count = 0;
 }
 void patternify_type_id(pattern_type_t* result, type_identifier_t* type){
-  patternify_dimension_array(&result->dimensions, &type->dimensions);
+  pattern_dimension_array_t d = {.dimension_count = 0, .dimensions = NULL};
+  //patternify_dimension_array(&d, &type->dimensions);
   result->type = type->type;
   result->is_param = false;
   switch(result->type){
@@ -164,9 +169,13 @@ void patternify_type_id(pattern_type_t* result, type_identifier_t* type){
       for(int i = 0; i < result->exp_count; i++){
         patternify_expression(result->exp_args + i, type->exp_args + i);
       }
+      free(type->exp_args);
+      type->exp_count = 0;
       for(int i = 0; i < result->type_count; i++){
         patternify_type_id(result->type_args + i, type->type_args + i);
       }
+      free(type->type_args);
+      type->type_count = 0;
       break;
     case TYPE_ID_RAW_BITS:
       result->size = malloc(sizeof(pattern_value_t));
@@ -178,7 +187,10 @@ void patternify_type_id(pattern_type_t* result, type_identifier_t* type){
       for(int i = 0; i < result->component_count; i++){
         patternify_type_id(result->components + i, type->components + i);
       }
+      free(type->components);
+      type->component_count = 0;
       break;
   }
+  result->dimensions = d;
   hash_pattern_type(result);
 }

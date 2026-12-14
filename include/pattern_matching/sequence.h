@@ -1,6 +1,5 @@
 #pragma once
 #include <constructs.h>
-#include <hash_table/pattern_trie.h>
 #include <context.h>
 
 typedef enum{
@@ -49,17 +48,6 @@ void sequence_destroy(sequence_t* sequence);
 int next_entry(sequence_t* sequence, int i);
 
 void remove_entry(sequence_t* seq, int i);
-
-void replace_match(sequence_t* seq, int match_index, int match_length, sequence_entry_t entry);
-
-
-void construct_fn_call(sequence_t* seq, function_definition_t* fn, int fn_id, int entry_index);
-
-void construct_type_call(sequence_t* seq, type_declaration_t* type, int type_id, int entry_index);
-
-void construct_variable_read(sequence_t* seq, variable_declaration_t* var, int var_id, int entry_index);
-
-void construct_match(sequence_t* seq, trie_match_result_t* match, int entry_index);
 
 void print_sequence(sequence_t* seq, context_t* context);
 

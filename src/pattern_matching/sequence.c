@@ -102,137 +102,10 @@ void remove_entry(sequence_t* seq, int i){
   end->empty_jump = span;
 }
 
-void replace_match(sequence_t* seq, int match_index, int match_length, sequence_entry_t entry){
-  seq->entries[match_index] = entry;
-  int i = next_entry(seq, match_index);
-  for(int j = 0; j < match_length - 1; j++){
-    int next = next_entry(seq, i);
-    remove_entry(seq, i);
-    i = next;
-  }
-}
-
-
-trie_match_result_t* match_sequence(pattern_trie_t* trie, sequence_t* sequence){
-  pattern_trie_node_t* node = trie->root;
-  for(int i = 0; i < sequence->array_size; i = next_entry(sequence, i)){
-    sequence_entry_t* entry = sequence->entries + i;
-    pattern_trie_node_t* next_node = NULL;
-    switch(entry->type){
-      case SEQ_IDENTIFIER:
-        next_node = pattern_trie_node_match_identifier(node, entry->identifier);
-        break;
-      case SEQ_EXPRESSION:
-        next_node = pattern_trie_node_match_expression(node, entry->return_type, entry->exp->const_lvl);
-        break;
-      case SEQ_TYPE_ID:
-        next_node = pattern_trie_node_match_type_identifier(node, entry->type_id);
-        break;
-      default:
-        break;
-    }
-    if(!next_node){
-      return NULL;
-    }
-    node = next_node;
-  }
-  if(node->match_index == NO_MATCH){
-    return NULL;
-  }
-  return trie->matches + node->match_index;
-}
-
-
-
-
-
-void construct_fn_call(sequence_t* seq, function_definition_t* fn, int fn_id, int entry_index){
-  expression_t* new = malloc(sizeof(expression_t));
-  type_identifier_t* return_type = malloc(sizeof(type_identifier_t));
-  init_expression_fn_call(new, fn_id, fn->match.exp_count, fn->match.type_count);
-  copy_type_identifier(return_type, &fn->return_type);
-
-  int i = entry_index;
-  int arg_c = 0, type_arg_c = 0;
-  for(int j = 0; j < fn->match.entry_count; j++){
-    sequence_entry_t* entry = seq->entries + i;
-    switch(entry->type){
-      case SEQ_EXPRESSION:
-        new->function_call.exp_args[arg_c++] = *entry->exp;
-        free(entry->exp);
-        destroy_type_identifier(entry->return_type);
-        free(entry->return_type);
-        break;
-      case SEQ_TYPE_ID:
-        new->function_call.type_args[type_arg_c++] = *entry->type_id;
-        free(entry->type_id);
-        break;
-      default:
-        break;
-    }
-    if(j > 0) remove_entry(seq, i);
-    i = next_entry(seq, i);
-  }
-  hash_expression(new);
-  seq->entries[entry_index] = (sequence_entry_t){.type = SEQ_EXPRESSION, .exp = new, .return_type = return_type};
-}
-
-void construct_type_call(sequence_t* seq, type_declaration_t* type, int type_id, int entry_index){
-  type_identifier_t* new = malloc(sizeof(type_identifier_t));
-  init_type_identifier_call(new, type_id, type->match_pattern.exp_count, type->match_pattern.type_count);
-
-  int i = entry_index;
-  int arg_c = 0, type_arg_c = 0;
-  for(int j = 0; j < type->match_pattern.entry_count; j++){
-    sequence_entry_t* entry = seq->entries + i;
-    switch(entry->type){
-      case SEQ_EXPRESSION:
-        new->exp_args[arg_c++] = *entry->exp;
-        free(entry->exp);
-        free(entry->return_type);
-        break;
-      case SEQ_TYPE_ID:
-        new->type_args[type_arg_c++] = *entry->type_id;
-        free(entry->type_id);
-        break;
-      default:
-        break;
-    }
-    if(j > 0) remove_entry(seq, i);
-    i = next_entry(seq, i);
-  }
-  hash_type_identifier(new);
-  seq->entries[entry_index] = (sequence_entry_t){.type = SEQ_TYPE_ID, .type_id = new};
-}
-
-void construct_variable_read(sequence_t* seq, variable_declaration_t* var, int var_id, int entry_index){
-  expression_t* new = malloc(sizeof(expression_t));
-  init_expression_var_read(new, var_id);
-
-  type_identifier_t* return_type = malloc(sizeof(type_identifier_t));
-  copy_type_identifier(return_type, &var->type);
-
-  seq->entries[entry_index] = (sequence_entry_t){.type = SEQ_EXPRESSION, .exp = new, .return_type = return_type};
-}
-
-void construct_match(sequence_t* seq, trie_match_result_t* match, int entry_index){
-  switch(match->type){
-    case MATCH_FUNCTION:
-      construct_fn_call(seq, &match->fndec, match->index, entry_index);
-      break;
-    case MATCH_TYPE:
-      construct_type_call(seq, &match->typedec, match->index, entry_index);
-      break;
-    case MATCH_VARIABLE:
-      construct_variable_read(seq, &match->vardec, match->index, entry_index);
-      break;
-  }
-}
-
 void print_sequence_entry(sequence_entry_t* entry, context_t* context){
   switch(entry->type){
     case SEQ_EMPTY:
-      //printf(RED "(%i)" RESET_COLOR, entry->empty_jump);
+      printf(RED "(%i)" RESET_COLOR, entry->empty_jump);
       break;
     case SEQ_EXPRESSION:
       print_expression(entry->exp, context);
@@ -252,7 +125,7 @@ void print_sequence_entry(sequence_entry_t* entry, context_t* context){
 void print_sequence(sequence_t* seq, context_t* context){
   for(int i = 0; i < seq->array_size; i++){
     print_sequence_entry(seq->entries + i, context);
-    printf(" ");
+    printf(", ");
   }
 }
 

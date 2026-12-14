@@ -125,12 +125,13 @@ hash_t type_unique_ish_id(type_identifier_t* type){
             return hash_int(-1);
         case TYPE_ID_CALL:
             return hash_int(type->type_id);
-        case TYPE_ID_VECTOR:
+        case TYPE_ID_VECTOR: {
             hash_t r;
             for(int i = 0; i < type->component_count; i++){
                 hash_push_int(&r, type_unique_ish_id(type->components + i));
             }
             return r;
+        }
     }
 }
 
@@ -140,11 +141,12 @@ hash_t pattern_type_unique_ish_id(pattern_type_t* type){
             return hash_int(-1);
         case TYPE_ID_CALL:
             return hash_int(type->type_id);
-        case TYPE_ID_VECTOR:
+        case TYPE_ID_VECTOR: {
             hash_t r;
             for(int i = 0; i < type->component_count; i++){
                 hash_push_int(&r, pattern_type_unique_ish_id(type->components + i));
             }
             return r;
+        }
     }
 }

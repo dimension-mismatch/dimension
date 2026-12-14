@@ -1,10 +1,8 @@
-type [i] is [8];
+type [i (n :: [8])] is (n)*[8];
 
-type [k] is [8];
+fn -(a :: [i (v :: [8])]) makes [8] does {
 
-a :: [i];
-
-type [Q] is (a)*(25)*[i];
+};
 
 
 

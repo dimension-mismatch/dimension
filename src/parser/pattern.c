@@ -14,6 +14,7 @@
 
 #include <stdlib.h>
 
+#include <utils/printing.h>
 
 
 void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result, expression_t* resolution);
@@ -65,22 +66,25 @@ void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* r
   p_sequence_init(result);
   token_t* t = current_token(tkzr);
 
-  while(t->type != end_type && t->type != TK_ENDLINE && t->type != TK_NONE){
+  while(t->type != TK_ENDLINE && t->type != TK_NONE){
+    if(t->type == end_type && !((end_type == TK_VECTOR || end_type == TK_TYPE) && t->is_open)){
+      break;
+    }
     p_sequence_entry_t* next = p_push_entry(result);
     if(t->type == TK_VECTOR && t->is_open){
+      next_token(tkzr);
       if(detect_var_declaration(tkzr)){
         init_p_sequence_parameter_entry(next);
         pattern_variable_t var;
         parse_pattern_parameter(tkzr, c, &var);
         
-        *next->return_type = var.type;
+        *next->var_type = var.type;
         next->const_lvl = var.constant_lvl;
       }
       else{
         init_p_sequence_expression_entry(next);
-        type_identifier_t return_type;
-        parse_expression(tkzr, c, next->base_value, &return_type);
-        patternify_type_id(next->return_type, &return_type);
+        
+        parse_expression(tkzr, c, next->base_value, next->return_type);
       }
     }
     else if(t->type == TK_TYPE && t->is_open){
@@ -91,7 +95,7 @@ void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* r
     else if(t->type == TK_NUMERIC || t->type == TK_STRING || t->type == TK_CHAR){
       init_p_sequence_expression_entry(next);
       init_expression_literal_token(next->base_value, t);
-      init_pattern_type_raw_bits(next->return_type, 8);
+      init_type_identifier_raw_bits(next->return_type, 8);
     }
     else if(t->type == TK_IDENTIFIER){
       init_p_sequence_identifier_entry(next);
@@ -117,7 +121,7 @@ void parse_pattern_type_body(tokenizer_t* tkzr, context_t* c, pattern_type_t* re
   t = next_token(tkzr);
   p_sequence_t seq;
   construct_pattern_sequence(tkzr, c, &seq, TK_TYPE);
-  build_pattern_type(&seq, &c->type_trie, result, resolution);
+  build_pattern_type(&seq, &c->type_trie, result, resolution, c); 
 
   p_sequence_destroy(&seq);
 }

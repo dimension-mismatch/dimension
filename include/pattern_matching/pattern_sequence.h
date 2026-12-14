@@ -1,6 +1,5 @@
 #pragma once
 #include <constructs.h>
-#include <hash_table/pattern_trie.h>
 #include <context.h>
 
 typedef enum{
@@ -21,7 +20,7 @@ typedef struct{
     };
     int identifier;
     struct{
-      pattern_type_t* return_type;
+      type_identifier_t* return_type;
       expression_t* base_value;
     };
     struct{
@@ -35,6 +34,7 @@ typedef struct{
 typedef struct{
   p_sequence_entry_t* entries;
   int entry_count;
+  int array_size;
 }p_sequence_t;
 
 void p_sequence_init(p_sequence_t* sequence);
@@ -58,4 +58,7 @@ int p_next_entry(p_sequence_t* sequence, int i);
 
 void p_remove_entry(p_sequence_t* seq, int i);
 
-void p_replace_match(p_sequence_t* seq, int match_index, int match_length, p_sequence_entry_t entry);
+
+void print_p_sequence(p_sequence_t* seq, context_t* context);
+
+pattern_type_t p_sequence_entry_take_type_id(p_sequence_entry_t* entry);
