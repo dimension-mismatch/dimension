@@ -1,6 +1,6 @@
 #pragma once
 
-#include <hash_table/pattern_trie.h>
+#include <pattern_matching/pattern_trie.h>
 #include <constructs.h>
 #include <error_handling/error_manager.h>
 #include <hash_table/symbol_table.h>

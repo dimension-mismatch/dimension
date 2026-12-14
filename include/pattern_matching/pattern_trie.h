@@ -1,6 +1,6 @@
 #pragma once
 #define NO_MATCH -1
-#include "hash_table.h"
+#include <hash_table/hash_table.h>
 
 #include <constructs.h>
 

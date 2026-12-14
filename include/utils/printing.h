@@ -1,7 +1,7 @@
 #pragma once
 #include <constructs.h>
 #include <context.h>
-#include <hash_table/pattern_trie.h>
+#include <pattern_matching/pattern_trie.h>
 
 void print_block(block_t* block, context_t* context);
 void print_expression(expression_t* exp, context_t* context);

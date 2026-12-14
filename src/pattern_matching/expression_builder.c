@@ -3,7 +3,7 @@
 #include <tokens/tokenizer.h>
 #include <constructs.h>
 
-#include <hash_table/pattern_trie.h>
+#include <pattern_matching/pattern_trie.h>
 #include <hash_table/construct_hashing.h>
 #include <utils/initialization.h>
 #include <utils/destruction.h>

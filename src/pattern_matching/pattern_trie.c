@@ -1,4 +1,4 @@
-#include <hash_table/pattern_trie.h>
+#include <pattern_matching/pattern_trie.h>
 #include <hash_table/hash_table.h>
 #include <hash_table/construct_hashing.h>
 #include <comparison/comparison.h>

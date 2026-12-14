@@ -5,7 +5,7 @@
 #include <tokens/tokenizer.h>
 #include <colors.h>
 #include <parser/parser.h>
-#include <hash_table/pattern_trie.h>
+#include <pattern_matching/pattern_trie.h>
 
 
 #include <context.h>

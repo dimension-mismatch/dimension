@@ -2,7 +2,7 @@
 
 #include <stdbool.h>
 #include <stdlib.h>
-#include <hash_table/pattern_trie.h>
+#include <pattern_matching/pattern_trie.h>
 #include <pattern_matching/sequence.h>
 
 #include <utils/destruction.h>

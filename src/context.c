@@ -1,6 +1,6 @@
 #include <context.h>
 #include <constructs.h>
-#include <hash_table/pattern_trie.h>
+#include <pattern_matching/pattern_trie.h>
 #include <error_handling/error_manager.h>
 #include <utils/printing.h>
 

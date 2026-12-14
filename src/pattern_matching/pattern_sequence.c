@@ -1,6 +1,6 @@
 #include <pattern_matching/pattern_sequence.h>
 #include <constructs.h>
-#include <hash_table/pattern_trie.h>
+#include <pattern_matching/pattern_trie.h>
 #include <colors.h>
 #include <utils/initialization.h>
 
