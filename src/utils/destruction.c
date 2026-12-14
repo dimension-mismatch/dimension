@@ -9,6 +9,7 @@ void destroy_expression(expression_t* exp){
   switch(exp->type){
     case EXP_FUNCTION_CALL:
       DESTROY_ARRAY(exp, function_call.exp_count, function_call.exp_args, expression)
+      DESTROY_ARRAY(exp, function_call.type_count, function_call.type_args, type_identifier)
       break;
     case EXP_VALUE_LITERAL:
       if(exp->value_literal.type == VAL_STRING){

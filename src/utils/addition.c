@@ -33,3 +33,22 @@ expression_t* add_line(block_t* block){
   block->lines = realloc(block->lines, c * sizeof(expression_t));
   return block->lines + c - 1;
 }
+
+//merges two sets of dimensions. e.g. dst 3*4, src: 1*2 -> dst = 1*2*3*4, src destroyed
+void merge_dimensions(dimension_array_t* dst, dimension_array_t* src){
+  if(dst->dimension_count == 0){
+    *dst = *src;
+    src->dimensions = NULL;
+    src->dimension_count = 0;
+    return;
+  }
+  int c = dst->dimension_count + src->dimension_count;
+  dst->dimensions = realloc(dst->dimensions, c * sizeof(expression_t));
+  for(int i = dst->dimension_count, j = 0; i < c; i++, j++){
+    dst->dimensions[i] = src->dimensions[j];
+  }
+  dst->dimension_count = c;
+  free(src->dimensions);
+  src->dimensions = NULL;
+  src->dimension_count = 0;
+} 

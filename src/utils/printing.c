@@ -25,9 +25,7 @@ void print_pattern_with_args(pattern_t* pattern, expression_t* args, type_identi
                 print_pattern_entry(pattern->entries + i, context);
                 break;
             case PATTERN_VARIABLE:
-                printf("(");
                 print_expression(args + arg_i++, context);
-                printf(")");
                 break;
             case PATTERN_TYPE:
                 print_type_identifier(type_args + type_arg_i++, context);
@@ -66,7 +64,9 @@ void print_expression(expression_t* exp, context_t* context){
   switch(exp->type){
     case EXP_FUNCTION_CALL:{
       function_definition_t* def = function_lookup(context, exp->function_call.fn_id);
+      printf("(");
       print_pattern_with_args(&def->match, exp->function_call.exp_args, exp->function_call.type_args, context);
+      printf(")");
       break;
     }
     case EXP_VALUE_LITERAL:
@@ -311,6 +311,7 @@ void print_single_trie_node(pattern_trie_node_t* node, context_t* context){
     printf(BLUE "[ROOT]" RESET_COLOR);
     return;
   }
+  //printf(" (%p) ", node);
   print_pattern_entry(&node->pattern, context);
   if(node->match_index != NO_MATCH){
     printf(" (MATCH #%d)", node->match_index);

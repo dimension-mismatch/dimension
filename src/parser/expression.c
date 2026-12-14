@@ -1,8 +1,10 @@
 #include <parser/expression.h>
+#include <parser/declarations.h>
 #include <context.h>
 #include <utils/initialization.h>
 #include <utils/destruction.h>
 #include <utils/addition.h>
+#include <utils/duplication.h>
 
 
 #include <pattern_matching/sequence.h>
@@ -14,22 +16,45 @@ void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, tok
 void parse_line(tokenizer_t* tkzr, context_t* c, expression_t* result){
   sequence_t seq;
   type_identifier_t return_type;
+  sequence_init(&seq);
+
+  if(detect_var_declaration(tkzr)){
+    sequence_entry_t* next = push_entry(&seq);
+    parse_var_declaration(tkzr, c);
+    int var_id = c->fn_trie.match_count - 1;
+    init_sequence_expression_entry(next);
+    init_expression_var_read(next->exp, var_id);
+    variable_declaration_t* var = variable_lookup(c, var_id);
+    copy_type_identifier(next->return_type, &var->type);
+    next_token(tkzr);
+  }
+
   construct_sequence(tkzr, c, &seq, TK_ENDLINE);
-  build_expression(&seq, &c->fn_trie, result, &return_type);
+
+  build_expression(&seq, &c->fn_trie, result, &return_type, c);
+  
+
   destroy_type_identifier(&return_type);
   sequence_destroy(&seq);
+  
 }
 
 void parse_one_line_function_body(tokenizer_t* tkzr, context_t* c, expression_t* result, type_identifier_t* return_type){
   sequence_t seq;
+  sequence_init(&seq);
   construct_sequence(tkzr, c, &seq, TK_KEYWORD);
-  build_expression(&seq, &c->fn_trie, result, return_type);
+  build_expression(&seq, &c->fn_trie, result, return_type, c);
+  sequence_destroy(&seq);
 }
 
 void parse_expression(tokenizer_t* tkzr, context_t* c, expression_t* result, type_identifier_t* return_type){
   sequence_t seq;
+  sequence_init(&seq);
   construct_sequence(tkzr, c, &seq, TK_VECTOR);
-  build_expression(&seq, &c->fn_trie, result, return_type);
+  
+  build_expression(&seq, &c->fn_trie, result, return_type, c);
+  //next_token(tkzr);
+  sequence_destroy(&seq);
 }
 
 bool detect_type_identifier(tokenizer_t* tkzr){
@@ -68,6 +93,7 @@ void parse_dimension_array(tokenizer_t* tkzr, context_t* c, dimension_array_t* r
       type_identifier_t return_type;
       parse_expression(tkzr, c, new, &return_type);
       //TODO: check that the return type was unsigned int
+      destroy_type_identifier(&return_type);
     }
     else if(t->type == TK_NUMERIC){
       expression_t* new = add_dimension(result);
@@ -97,21 +123,30 @@ void parse_dimension_array(tokenizer_t* tkzr, context_t* c, dimension_array_t* r
 }
 
 void parse_type_identifier(tokenizer_t* tkzr, context_t* c, type_identifier_t* result){
-  parse_dimension_array(tkzr, c, &result->dimensions);
+  dimension_array_t d; 
+  parse_dimension_array(tkzr, c, &d);
   next_token(tkzr);
   sequence_t seq;
+  sequence_init(&seq);
   construct_sequence(tkzr, c, &seq, TK_TYPE);
-  build_type_id(&seq, &c->type_trie, result);
+  printf("sequence: ");
+  print_sequence(&seq, c);
+  printf("\n");
+  build_type_id(&seq, &c->type_trie, result, c);
+  merge_dimensions(&result->dimensions, &d);
   sequence_destroy(&seq);
 }
 
 void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, token_type_t end_type){
-  sequence_init(result);
+  
   token_t* t = current_token(tkzr);
-
-  while(t->type != end_type && t->type != TK_ENDLINE && t->type != TK_NONE){
+  while(t->type != TK_ENDLINE && t->type != TK_NONE){
+    if(t->type == end_type && !((end_type == TK_VECTOR || end_type == TK_TYPE) && t->is_open)){
+      break;
+    }
     sequence_entry_t* next = push_entry(result);
     if(t->type == TK_VECTOR && t->is_open){
+      next_token(tkzr);
       init_sequence_expression_entry(next);
       parse_expression(tkzr, c, next->exp, next->return_type);
     }
@@ -136,3 +171,4 @@ void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, tok
     t = next_token(tkzr);
   }
 }
+

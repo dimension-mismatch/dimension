@@ -28,6 +28,7 @@ typedef struct{
 typedef struct{
   sequence_entry_t* entries;
   int entry_count;
+  int array_size;
 }sequence_t;
 
 void sequence_init(sequence_t* sequence);
@@ -61,3 +62,9 @@ void construct_variable_read(sequence_t* seq, variable_declaration_t* var, int v
 void construct_match(sequence_t* seq, trie_match_result_t* match, int entry_index);
 
 void print_sequence(sequence_t* seq, context_t* context);
+
+expression_t sequence_entry_take_exp(sequence_entry_t* entry);
+
+type_identifier_t sequence_entry_take_return_type(sequence_entry_t* entry);
+
+type_identifier_t sequence_entry_take_type_id(sequence_entry_t* entry);

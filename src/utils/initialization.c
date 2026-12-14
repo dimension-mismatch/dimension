@@ -106,7 +106,7 @@ void init_type_identifier_raw_bits(type_identifier_t* type, uint64_t size){
     .dimensions = {.dimension_count = 0, .dimensions = NULL},
     .type = TYPE_ID_RAW_BITS,
   };
-  init_expression_int(&type->size, size);
+  init_expression_unsigned(&type->size, size);
   hash_type_identifier(type);
 }
 

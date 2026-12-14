@@ -1,10 +1,11 @@
+type [i] is [8];
 
-fn (a :: [8]) + (b :: [8]) makes [8] does {
+type [k] is [8];
+
+a :: [i];
+
+type [Q] is (a)*(25)*[i];
 
 
-  type [T] is [67];
 
-  context
-};
-
-
+context
