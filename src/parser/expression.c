@@ -129,9 +129,9 @@ void parse_type_identifier(tokenizer_t* tkzr, context_t* c, type_identifier_t* r
   sequence_t seq;
   sequence_init(&seq);
   construct_sequence(tkzr, c, &seq, TK_TYPE);
-  printf("sequence: ");
-  print_sequence(&seq, c);
-  printf("\n");
+  // printf("sequence: ");
+  // print_sequence(&seq, c);
+  // printf("\n");
   build_type_id(&seq, &c->type_trie, result, c);
   merge_dimensions(&result->dimensions, &d);
   sequence_destroy(&seq);

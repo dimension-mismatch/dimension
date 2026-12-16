@@ -1,12 +1,16 @@
 type [i (n :: [8])] is (n)*[8];
 
-fn -(a :: [i (v :: [8])]) makes [8] does {
+fn -(a :: [i (v :: [8])]) makes [8] does {~
+  a = + 3 4
+  b = - a 2
+~};
 
-};
 
+#info
 
-q :: [i 3];
+q :: [i(3)];
+
 
 -q;
 
-context
+#output

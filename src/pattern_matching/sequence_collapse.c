@@ -161,28 +161,28 @@ bool sequence_reduction_pass(pattern_trie_t* trie, sequence_t* seq){
     }
   }
 
-  printf("             ");
-  for(int i = 0; i < seq->entry_count; i++) printf("[%i]", i);
-  printf("\n");
-  for(int i = 0; i < match_count; i++){
-    printf("match #%i %i/%i:", matches[i], positions[i], indices[i]);
-    trie_match_result_t* match = trie->matches + matches[i];
+  // printf("             ");
+  // for(int i = 0; i < seq->entry_count; i++) printf("[%i]", i);
+  // printf("\n");
+  // for(int i = 0; i < match_count; i++){
+  //   printf("match #%i %i/%i:", matches[i], positions[i], indices[i]);
+  //   trie_match_result_t* match = trie->matches + matches[i];
 
-    for(int x = 0; x < positions[i]; x++) printf("   ");
-    for(int x = 0; x < match->length; x++) printf("[%c]", positions[i] == start_pos ? 'X' : '_');
-    printf("\n");
-  }
+  //   for(int x = 0; x < positions[i]; x++) printf("   ");
+  //   for(int x = 0; x < match->length; x++) printf("[%c]", positions[i] == start_pos ? 'X' : '_');
+  //   printf("\n");
+  // }
   construct_match(seq, best, index);
   return true;
 }
 
 void collapse_sequence(pattern_trie_t* trie, sequence_t* seq, context_t* c){
-  printf("sequence: ");
-  print_sequence(seq, c);
-  printf("\n");
+  // printf("sequence: ");
+  // print_sequence(seq, c);
+  // printf("\n");
   while(sequence_reduction_pass(trie, seq)){
-    printf("sequence: ");
-    print_sequence(seq, c);
-    printf("\n");
+    // printf("sequence: ");
+    // print_sequence(seq, c);
+    // printf("\n");
   }; 
 }

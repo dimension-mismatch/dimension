@@ -33,6 +33,8 @@ typedef enum{
 
   TK_CHAR,
   TK_STRING,
+
+  TK_DIRECTIVE,
 }token_type_t;
 
 typedef enum{
@@ -71,6 +73,7 @@ typedef struct token{
 typedef struct{
   FILE* file;
   hash_table_t keyword_table;
+  hash_table_t directive_table;
   position_t pos;
   token_t* buffer;
   int buffer_front;

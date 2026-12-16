@@ -12,6 +12,7 @@ void print_block(block_t* block, context_t* context){
   if(!block) return;
   for(int i = 0; i < block->line_count; i++){
     print_expression(&block->lines[i], context);
+    printf("\n");
   }
 }
 
@@ -167,7 +168,7 @@ void print_type_entry(type_entry_t* entry, context_t* context){
 
 void print_type_declaration(type_declaration_t* typedec, context_t* context){
   if(!typedec) return;
-  printf(CYAN "TYPE [" RESET_COLOR);
+  printf(CYAN "[" RESET_COLOR);
   print_pattern(&typedec->match_pattern, context);
   printf(CYAN "] %s " RESET_COLOR, typedec->is_is ? "is" : "has");
   print_type_entry(&typedec->entry, context);
@@ -274,7 +275,7 @@ void print_pattern(pattern_t* pattern, context_t* context){
  // printf(" (%i total parameters)", pattern->param_count);
 }
 void print_function_definition(function_definition_t* fn_def, context_t* context){
-  printf(GREEN "FUNCTION: " RESET_COLOR);
+
   print_pattern(&fn_def->match, context);
   printf("  makes: ");
   print_type_identifier(&fn_def->return_type, context);
@@ -294,12 +295,15 @@ void print_trie_match_result(trie_match_result_t* result, context_t* context){
   if(!result) return;
   switch(result->type){
     case MATCH_FUNCTION:
+      printf(GREEN "FUNCTION: " RESET_COLOR);
       print_function_definition(&result->fndec, context);
       break;
     case MATCH_TYPE:
+      printf(GREEN "TYPE: " RESET_COLOR);
       print_type_declaration(&result->typedec, context);
       break;
     case MATCH_VARIABLE:
+      printf(GREEN "VARIABLE: " RESET_COLOR);
       print_variable_declaration(&result->vardec, context);
       break;
   }

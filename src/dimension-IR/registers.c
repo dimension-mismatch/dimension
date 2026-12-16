@@ -12,7 +12,7 @@ void register_file_push(register_file_t *rf){
   rf->count++;
 }
 
-void register_file_push_named(register_file_t *rf, char *name){
+void register_file_push_named(register_file_t *rf, char* name){
   hash_key_value(&rf->name_table, name, rf->count);
   register_file_push(rf);
 }

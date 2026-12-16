@@ -1,5 +1,6 @@
 #include <utils/destruction.h>
 #include <stdlib.h>
+#include <dimension-IR/ir_construct_utils.h>
 
 void destroy_block(block_t* block){
   DESTROY_ARRAY(block, line_count, lines, expression)
@@ -127,7 +128,7 @@ void destroy_function_definition(function_definition_t* fn_def){
   destroy_pattern(&fn_def->match);
 
   if(fn_def->is_IR){
-//    destroy_program(&fn_def->ir);
+    destroy_program(&fn_def->ir);
   }
   else{
     destroy_block(&fn_def->body);

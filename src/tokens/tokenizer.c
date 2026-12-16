@@ -6,8 +6,11 @@
 #include <tokens/tokenizer.h>
 #include <hash_table/hash_table.h>
 
-const int keyword_count = 10;
-const char* keywords[] = {"type","is",  "has","oneof", "fn", "makes", "does", "priority", "return", "context"};
+const int keyword_count = 9;
+const char* keywords[] = {"type","is",  "has","oneof", "fn", "makes", "does", "priority", "return"};
+
+const int directive_count = 3;
+const char* directives[] = {"context", "info", "output"};
 
 bool is_numeric(char c){
   return '0' <= c && c <= '9';
@@ -190,6 +193,9 @@ void print_token(token_t* token){
     case TK_ENDLINE:
       printf(BLACK ";" RESET_COLOR);
       break;
+    case TK_DIRECTIVE:
+      printf(RED "%s (%i)" RESET_COLOR, token->content, token->keyword_id);
+      break;
     default:
       printf("NONE        ");
   }
@@ -201,6 +207,7 @@ void print_token(token_t* token){
 
 void tokenizer_destroy(tokenizer_t* tokenizer){
   destroy_hash_table(&tokenizer->keyword_table);
+  destroy_hash_table(&tokenizer->directive_table);
   for(int i = 0; i < TOKEN_BUFFER_SIZE; i++){
     destroy_token(tokenizer->buffer + i);
   }
@@ -353,6 +360,21 @@ void read_token(token_t* token, tokenizer_t* tkzr){
   if(ch != '\"' && ch != '\''){
     push_char(token, ch);
   }
+
+  if(ch == '#'){
+    token->type = TK_DIRECTIVE;
+    finish_identifier_token(token, tkzr);
+    
+    int* id = get_value_from_key(&tkzr->directive_table, token->content + 1);
+    if(id){
+      token->keyword_id = *id;
+    }
+    else{
+      token->keyword_id = -1;
+      
+    }
+    return;
+  }
   
 
   if(is_numeric(ch)){
@@ -453,6 +475,7 @@ void tokenizer_init(tokenizer_t* tokenizer, FILE* file){
 
   //Creating a table to look up keywords
   init_hash_table_from_array(&tokenizer->keyword_table, keywords, keyword_count);
+  init_hash_table_from_array(&tokenizer->directive_table, directives, directive_count);
 
   for(int i = 0; i < TOKEN_BUFFER_SIZE; i++){
     add_token(tokenizer);

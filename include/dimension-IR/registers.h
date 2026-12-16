@@ -4,7 +4,7 @@
 
 typedef struct{
   uint64_t count;
-  hash_table_t name_table;
+  int_hash_table_t name_table;
   int argument_count;
 }register_file_t;
 

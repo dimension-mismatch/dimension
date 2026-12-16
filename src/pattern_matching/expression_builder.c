@@ -22,13 +22,9 @@
 
 void build_expression(sequence_t* sequence, pattern_trie_t* fn_trie, expression_t* result, type_identifier_t* return_type, context_t* c){
   collapse_sequence(fn_trie, sequence, c);
-
-  
   int n = sequence->entry_count;
   sequence_entry_t* entry = sequence->entries;
-  printf("n = %i\n", n);
-  print_sequence(sequence, c);
-  printf("\n");
+
   if(n == 1){
     if(entry->type == SEQ_EXPRESSION){
       *result = sequence_entry_take_exp(entry);
