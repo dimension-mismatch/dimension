@@ -45,20 +45,19 @@ int main(int argc, char* argv[]){
     exit(1);
   }
   
-  
+  error_manager_t errors;
+  error_manager_init(&errors);
   tokenizer_t tkzr;
   tokenizer_init(&tkzr, file);
   context_t c;
-  context_init(&c);
+  context_init(&c, &errors);
   block_t ast;
   parse_file(&tkzr, &c, &ast);
 
-  context_error_printout(&c, &tkzr);
-  
-  //print_block(&ast, &c);
-
+  error_printout(&errors, &tkzr);
   tokenizer_destroy(&tkzr);
   context_destroy(&c);
+  destroy_error_manager(&errors);
 
   destroy_block(&ast);
 

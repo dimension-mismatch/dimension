@@ -8,12 +8,12 @@
 
 
 
-void context_init(context_t* context){
+void context_init(context_t* context, error_manager_t* errors){
   pattern_trie_init(&context->fn_trie);
   pattern_trie_init(&context->type_trie);
   symbol_table_init(&context->symbols);
-  error_manager_init(&context->errors);
   symbol_table_add(&context->symbols, "");
+  context->errors = errors;
 }
 
 void context_scope_in(context_t* context){
@@ -30,18 +30,14 @@ void context_scope_out(context_t* context){
 
 void error(context_t* context, token_t* t, int error_id){
   printf("error thrown at line: %i, col: %i", t->pos.line, t->pos.col);
-  throw_error(&context->errors, error_id, t->pos);
+  throw_error(context->errors, error_id, t->pos);
 }
 
-void context_error_printout(context_t* context, tokenizer_t* tkzr){
-  error_printout(&context->errors, tkzr);
-}
 
 void context_destroy(context_t* c){
   destroy_pattern_trie(&c->fn_trie);
   destroy_pattern_trie(&c->type_trie);
   symbol_table_destroy(&c->symbols);
-  destroy_error_manager(&c->errors);
 }
 
 void print_context(context_t* c){
