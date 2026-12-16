@@ -2,6 +2,7 @@
 
 #include <tokens/tokenizer.h>
 #include <constructs.h>
+#include <error_names.h>
 
 typedef enum{
   ERR_EXPRESSION,
@@ -46,3 +47,4 @@ void err_function_arg(error_manager_t *errors, int fn_id);
 void error_printout(error_manager_t* manager, tokenizer_t* tkzr);
 
 void destroy_error_manager(error_manager_t* errors);
+

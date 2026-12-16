@@ -3,17 +3,20 @@
 dmsn
 
 hashtest
-
 memory_test
-
 sequencetest
-
 tokentest
+
+index
 
 .DS_store
 
 test
 
-/src/dmsn.dSYM
+*.dSYM
+
+include/standalone/error_index.h
+include/standalone/error_names.h
 
 /build
+

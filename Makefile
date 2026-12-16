@@ -10,14 +10,18 @@ TESTS := src/tests
 HEADERS := $(shell find $(INCLUDE) -name '*.h' -not -path "*/standalone/*")
 OBJECTS := $(patsubst $(INCLUDE)/%.h, $(BUILD)/%.o, $(HEADERS))
 
+ERROR_SRC := txt/errors.txt
+ERROR_NAMES := $(INCLUDE)/standalone/error_names.h
+ERROR_INDEX := $(INCLUDE)/standalone/error_index.h
+
 .PHONY: clean init all
 
-all : init dmsn
+all : init $(ERROR_NAMES) dmsn
 
 dmsn : $(SRC)/dmsn.c $(OBJECTS)
 	$(CC) $(CFLAGS) -o $@ $^
 
-init :
+init : 
 	mkdir -p build
 	rsync -a --include='*/' --exclude='*' --exclude='/standalone' ./$(INCLUDE)/ ./$(BUILD)/
 
@@ -46,3 +50,11 @@ tokentest: $(TESTS)/tokentest.c $(OBJECTS)
 
 memory_test: $(TESTS)/memory_test.c $(BUILD)/memory/string_arena.o $(BUILD)/memory/arena_allocation.o
 	$(CC) $(CFLAGS) -o $@ $^
+
+
+
+index: $(SRC)/error_handling/index.c 
+	$(CC) -o $@ $<
+
+$(ERROR_NAMES): $(ERROR_SRC) index
+	./index $(ERROR_SRC) $(ERROR_NAMES) $(ERROR_INDEX)

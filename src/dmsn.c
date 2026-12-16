@@ -15,10 +15,10 @@
 
 #include <compiler/compiler.h>
 
-#define LOGO_FILE "logo.txt"
+#define LOGO_FILE "txt/logo.txt"
 
 void print_logo(){
-  FILE* file = fopen("logo.txt", "r");
+  FILE* file = fopen(LOGO_FILE, "r");
   if(!file) printf(RED BOLD "[Dimension Logo Here]" RESET_COLOR);
   printf(MAGENTA);
   char ch;

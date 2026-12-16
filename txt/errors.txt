@@ -1,0 +1,21 @@
+
+wrong_kwd :
+in Function Declaration |@ Expected a "makes", "does", or "priority" statement, but found "#T" ~
+
+next_err :
+something else~
+
+third_err :
+another thing~
+
+category {
+  sub_err : thing  ~
+  sub_err2 : thing2 ~
+  subcategory {
+    subsuberr : thing3 |@ this is a thing~
+  }
+
+  onedeep : last ~
+}
+
+back_outside : another_thing

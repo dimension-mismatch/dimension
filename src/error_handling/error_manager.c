@@ -7,38 +7,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define ERROR_FILE_PATH "src/error_handling/dmsn_errors.txt"
+#include <error_index.h>
 
 void error_manager_init(error_manager_t* new){
-  new->err_id_count = 0;
   new->error_count = 0;
   new->errors = NULL;
-  new->index = NULL;
-  FILE* file = fopen(ERROR_FILE_PATH, "r");
-  if(file == NULL){
-    printf(RED BOLD "Failed to load error handling\n" RESET_COLOR);
-    exit(15);
-  }
-
-  char c;
-  int i = 0;
-  int newline = 1;
-  while((c = fgetc(file)) != EOF){
-    i++;
-    if(newline && c == '~'){
-      new->err_id_count++;
-      new->index = realloc(new->index, new->err_id_count * sizeof(int));
-      new->index[new->err_id_count - 1] = i;
-    }
-    newline = (c == '\n');
-  }
-  fclose(file);
 }
 
-void throw_error(error_manager_t* errors, int error_num, position_t pos){
+void throw_error(error_manager_t* errors, int id, position_t pos){
   errors->error_count++;
   errors->errors = realloc(errors->errors, errors->error_count * sizeof(error_t));
-  error_t err = {error_num, 0, NULL, pos};
+  error_t err = {id, 0, NULL, pos};
   errors->errors[errors->error_count - 1] = err;
 }
 
@@ -68,16 +47,21 @@ void err_function_arg(error_manager_t* errors, int fn_id){
 
 void print_error(FILE* error_src_txt, error_manager_t* manager, int error, tokenizer_t* tkzr){
   error_t err = manager->errors[error];
-  fseek(error_src_txt, manager->index[err.err_num], SEEK_SET);
+  if(err.err_num > error_count){
+    printf("unknown error: %i\n", err.err_num);
+    
+  }
+  fseek(error_src_txt, error_index[err.err_num], SEEK_SET);
   char c;
   printf(RED BOLD);
-  while((c = fgetc(error_src_txt)) != '|'){
+  while((c = fgetc(error_src_txt)) != '|' && c != '~' && c != EOF){
     putc(c, stdout);
   }
   printf(RESET_COLOR);
+  if(c == '~') return;
   int in_quote = 0;
   int arg_i = 0;
-  while((c = fgetc(error_src_txt)) != '\n' && c != EOF){
+  while((c = fgetc(error_src_txt)) != '~' && c != EOF){
     if(c == '@'){
       printf("at " BLUE "(Line " BOLD "%d" UNBOLD ", Col" BOLD " %d" UNBOLD " #%d):\n        " RESET_COLOR, err.pos.line, err.pos.col, err.pos.offset);
     }
@@ -114,7 +98,7 @@ void print_error(FILE* error_src_txt, error_manager_t* manager, int error, token
       putc(c, stdout);
     }
   }
-  printf(GREEN " (#%d)" RESET_COLOR, manager->errors[error].err_num + 100);
+  printf(GREEN " (#%d)" RESET_COLOR, manager->errors[error].err_num);
   printf("\n\n");
 }
 
