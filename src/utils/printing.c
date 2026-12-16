@@ -44,9 +44,7 @@ void print_pattern_with_pattern_args(pattern_t* pattern, pattern_value_t* args, 
                 print_pattern_entry(pattern->entries + i, context);
                 break;
             case PATTERN_VARIABLE:
-                printf("(");
                 print_pattern_value(args + arg_i++, context);
-                printf(")");
                 break;
             case PATTERN_TYPE:
                 print_pattern_type(type_args + type_arg_i++, context);
