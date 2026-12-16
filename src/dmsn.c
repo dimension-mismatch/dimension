@@ -15,13 +15,26 @@
 
 #include <compiler/compiler.h>
 
+#define LOGO_FILE "logo.txt"
+
+void print_logo(){
+  FILE* file = fopen("logo.txt", "r");
+  if(!file) printf(RED BOLD "[Dimension Logo Here]" RESET_COLOR);
+  printf(MAGENTA);
+  char ch;
+  while((ch = fgetc(file)) != EOF){
+    printf("%c", ch);
+  }
+  printf(RESET_COLOR "\n");
+  fclose(file);
+}
 
 
-char* message = "  ╔═╗             DIMENSION [v0.0.1]\n╔═╝ ║╔═╗╔═════╗\n║ ║ ║║ ║║ ║ ║ ║\n╠═══╣╠═╩╩╦╬═╩═╣\n║ ═ ║║ ║ ║║ ══╣\n║ ══╣║ ║ ║╠══ ║\n╠═╦╦╩╩═╩═╣╠═══╣ \n║ ║║ ═══ ║║ ║ ║\n╚═╝╚═════╝╚═╩═╝\n";
 int main(int argc, char* argv[]){
   if(argc != 2 && argc != 3){
-    printf(GREEN BOLD "%s" RESET_COLOR, message);
-    printf("To compile a .dmsn file, run " WHITE BOLD  "dmsn <filename>.dmsn\n" RESET_COLOR);
+    print_logo();
+    
+    printf("To compile a .dmsn file, run " WHITE BOLD  "dmsn (filename)\n" RESET_COLOR);
     exit(1);
   }
   

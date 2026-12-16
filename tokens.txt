@@ -5,5 +5,8 @@ fn -(a :: [i (v :: [8])]) makes [8] does {
 };
 
 
+q :: [i 3];
+
+-q;
 
 context

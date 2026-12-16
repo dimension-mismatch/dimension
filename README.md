@@ -1,11 +1,40 @@
 # Dimension Progamming Language
 This is my first attempt at making my dream language. I am taking my favorite features from languages I've tried, and creating my ideal programming language.
 
-## Dimension is a compiled language
-It currently compiles to x86_64 assembly for macOS, but I will hopefully make it compile to other architectures and OS's in the future
+## Goals & Design Principles
+
+- ### No AI
+  This language is meant to be written and read by humans. The compiler, documentation, and all other language features are written entirely by humans. 
+
+- ### Data-Oriented / Imperative Style
+  Programs are defined as data types and functions that operate on those data types. Dimension does not have OOP. 
+ 
+- ### Low-Level Control
+  Dimension should give programmers control over the individual bits that represent their data
+
+- ### Vectors and parallel operations 
+  Performing an operation on a collection of things should be as simple as doing it to one. 
+
+- ### The compiler is also an interpreter
+  Dimension should allow for code execution at compile-time. Programmers should have control over what code executes during compilation vs. runtime
+
+- ### Indices, not pointers
+  Dimension does not have a pointer type. Programmers will not directly interact with memory addresses.
+
+- ### Not too complicated 
+  Dimension should have a simple set of core features. There should not be too many keywords or language constructs that programmers need to keep track of. Most of the language is implemented as features in its standard library.
+
+- ### Memory Safety
+  Dimension makes it difficult to cause memory leaks or undefined behavior.  The compiler has a setting to enable/disable runtime bounds checking.
+
+- ### Code looks like what it does
+  Dimension has a flexible syntax 
+
+## Compiler
+Dimension compiles to a custom intermediate representation called Dimension IR which can be interpreted or compiled into machine code for various architectures.
 
 ## The Type System
-One of the core features that makes Dimension unique is its type system. Dimension is a statically typed language, so each piece of data has a type that is predetermined at compile time. Types in Dimension are notated in square brackets:
+One of the core features that makes Dimension unique is its type system. Dimension is a statically typed language, so each piece of data has a type that is predetermined at compile time. Types in Dimension are notated in `[square brackets]`:
 
 ```Dimension
   x: [i] //x is a variable of type integer
@@ -13,16 +42,16 @@ One of the core features that makes Dimension unique is its type system. Dimensi
 
 Nothing special yet...
 
-There will be a set of *base types* that are predefined in the language: `[i]`, `[u]`,`[f]`,`[c]` are integer, unsigned integer, floating point, and char respectively.
+There will be a set of *base types* that are predefined in the standard library: `[i]`, `[u]`,`[f]`,`[c]` are integer, unsigned integer, floating point, and char respectively.
 
-Additionally, the `[t]` type is the data type for types themselves.
+Additionally, the `[T]` type is the data type for types themselves.
 
 ### Dimensions
-Any type in Dimension can be given a 'dimension' to turn it into a vector. For example, `3[u]` represents the type of a vector with three unsigned integer components. These 'dimensions' can be stacked, so `3*3[f]` represents a three component vector whose components are each a three component vector of floats (basically a 3x3 matrix).
+Any type in Dimension can be given a 'dimension' to turn it into a vector. For example, `3[u]` represents the a vector with three unsigned integer components. These 'dimensions' can be stacked, so `3*3[f]` represents a three component vector whose components are each a three component vector of floats (basically a 3x3 matrix).
 
 Since Dimension is statically typed, the dimension of a variable is declared with the variable and cannot be changed.
 
-### Structs & Enums
+### Type Declarations
 new custom types are created with the `type [...] is (...)` syntax. These custom types can be composed of any number of component types. Component types can optionally be given names. 
 
 ```Dimension
@@ -34,15 +63,20 @@ new custom types are created with the `type [...] is (...)` syntax. These custom
 Custom types can also be defined as enums using the `oneof` keyword. 
 A variable with an enum type can be any one of the defined values.
 
+Without types specified for the fields, the enum behaves like a C enum. When types are specified,
+the enum acts like a C tagged union.
+
 ```Dimension
   type [Suit] is oneof (Hearts Spades Diamonds Clubs);
 
   type [Shape] is oneof (Triangle: 3[vec3], Sphere: [Sphere]);
 ```
 
+
+
 ## Variable Declarations
 
-Variables are declared with `{name} : [type]` and are mutable by default. Immutable constant variables can be declared with `::`. *super-constant* variables are declared with `:::`. These are almost like `#define` macros in C in that they are evaluated at compile time. This means that superconstant variables can only be defined in terms of other superconstants and data literals.
+Variables are declared with `{name} : [type]` and are mutable by default. Immutable constant variables can be declared with `::`. *super-constant* variables are declared with `:::`, which designates them to be evaluated at compile time. This means that superconstant variables can only be defined in terms of other superconstants and data literals.
 
 ```Dimension
    position : 2*[f]; //declare a 2-component float variable named 'position'
@@ -56,32 +90,32 @@ Variables are declared with `{name} : [type]` and are mutable by default. Immuta
   tau ::: [f] = 2 * pi; //<- This is illegal!! Cannot define a superconst in terms of non-superconst variables!
 ```
 
+### Type Inference 
+
+Variables can infer their types on declaration using the `:=` operator.
+
+```Dimension
+  x := 2.0; //x is inferred to have type [f]
+
+  pos ::= (2, 7) //pos is inferred to have type 2*[i]
+```
+
 ## Vector Literals
-Assigning a value to a variable can be done by putting data in `(` `)` brackets. Data members can be separated by either spaces or commas. 
+Assigning a value to a variable can be done by putting data in `(parentheses)` . Data members can be separated by either spaces or commas. 
 ```Dimension
   point : 2[f] = (5.4, -6.3);
 
   matrix : 3*3[i] = (1 3 5 2 4 6 7 9 3);
+
+  matrix2 : 2*2[i] = ((1, 2), (3, 4));
 ``` 
 
 
 
 
 ## Vector Indexing
-Vector data types in Dimension can be indexed into using `@xyzw` notation. Similarly to GLSL, these letter indices can be chained together to create new vectors:
-```Dimension
- my_vector : 3[i] = (3, 7, -1);
+Since the square brakets are already used for type names, Vector data types in Dimension are indexed into using `@` notation. The index can be an integer or vector of integers.
 
- my_vector@x; //3
-
- my_vector@yz; // (7, -1)  
-
- my_vector@zyx; //(-1, 7, 3);
-
- my_vector@w; //undefined behavior, probably garbage data of some kind
-
-```
-These predefined indices only give access to the first four components of vectors, but any components can be retrieved using the `@` function: 
 ```Dimension
  my_vector : 3[i] = (3, 7, -1);
 
@@ -106,38 +140,42 @@ the `@` syntax can be stacked for variables with multiple dimensions:
 
 
 ## Functions
-Functions in Dimension can take on many forms. Classic C-style functions, operator overloads, and OOP method-style functions can all be defined with the same syntax. Function definitions are notated with  the `fn` keyword. In definitions, parameters are written in parentheses, labeled with types, and separated by commas.
+Functions in Dimension can take on many forms. Classic C-style functions, operator overloads, and OOP method-style functions can all be defined with the same syntax. Function definitions are notated with  the `fn` keyword. In definitions, parameters are written in parentheses, labeled with types, and separated by commas. 
 
-* `fn print_number(n :: [i]) ...` 
-* `fn (a :: [R]) + (b :: [R]) ...`
-* `fn (B :: [Shape]).display() ...`
+| Declaration | Call |
+|:---|:---
+| `fn print_number(n :: [i])` | `print_number(2)`
+| `fn (a :: [f]) + (b :: [f])` | `1.0 + 2.0`
+| `fn (B :: [Shape]).display()` | `shape.display()`
+
+### Parameters
+
+Function parameters declared as mutable (`:`) can be read or written to from within the body of a function. To prevent this behavior, parameters must be declared as read-only using the constant `::` syntax. Parameters declared with the `:::` syntax are evaluated at compile time and can only be populated with superconstant values.
+
+
 
 Functions must also declare the type they return using the `makes` keyword. Functions that do not return anything may omit the `makes` statement.
 
 * `fn print_number(n :: [i])` (doesn't return anything)
 * `fn (a :: [R]) + (b :: [R]) makes [R]` (returns data of type `[R]`)
 
-The body of the function is defined after the `does` keyword. The order of the keywords after `fn` does not matter.
+The body of the function is defined in curly brackets. .
 
-* `fn {...} makes [...] does {...}` 
-* `fn {...} does {...} makes [...]`
-are both valid ways to declare functions.
+* `fn {...} makes [...] {...};` 
 
-Functions can optionally include a `priority` statement. When grouping functions and parameters, the compiler will look at the function's priority level to determine what the order of evaluation should be. This feature is mainly intended for creating custom orders of operations for custom operators. This can lead to some confusing evaluation orders, so programmers should try to use `priority` as little as possible and use parentheses to reduce ambiguity.
+Functions can optionally include a `priority` statement. When grouping functions and parameters, the compiler will look at the function's priority level to determine what the order of evaluation should be. Functions with higher priority are evaluated first. This feature is mainly intended for creating custom orders of operations for custom operators. This can lead to some confusing evaluation orders, so programmers should try to use `priority` as little as possible and use parentheses to reduce ambiguity.
 
-* `fn {(a: [i]) + (b: [i])} makes [i] does {a + b} priority 4`
+`fn (a: [i]) + (b: [i]) makes [i] does {a + b} priority 4`
 
 ### Lambda Expressions?
 
 I don't know if I want dimension to have lambda functionality, but if it does it will look something like this:
 
-`my_func : [(x: [i], y: [i]) makes [i]] does {...}`
+`x := fn (a :: [i], b :: [i]) makes [i]` 
 
-so the type of this variable would be `[([i] [i]) makes [i]]`
 
-### Parameters
 
-Functions can modify the values of parameters that are passed to them by default. To prevent this behavior, parameters must be declared using the constant `::` syntax. Parameters declared with the `:::` syntax are evaluated at compile time and can only be populated with superconstant values.
+
 
 
 
@@ -200,8 +238,8 @@ I'm not sure yet...
 Here's what I've thought so far:
 * **No mark and sweep** - that seems really hard to do well
 * **No malloc/free** - that's just a nightmare for coders to manange, but maybe an early version of the language could use it until I find something better
-* **Rust-style memory rules?** - It is an elegant solution for sure, but I don't want to be too restrictive on the programmers
-* **Reference Counting?** - This intuitively seems like it *should* be the best way to manage memory, but all the info online says that the overhead of storing and incrementing a counter for each reference is huge and not worth it. I find that hard to believe but maybe I could try it out because it seems like it would be much easier to implement.
+* **Rust-style memory rules/ borrow checking?** - It is an elegant solution for sure, but I don't want to be too restrictive on the programmers
+* **Reference Counting?** - This intuitively seems like it *should* be the best way to manage memory, but all the info online says that the overhead of storing and incrementing a counter for each reference is huge and not worth it. I find that hard to believe but maybe I could try it out because it seems like it would be much easier to implement than a full on garbage collector.
 
 Whatever system I end up using, I definitely want to design the language so that it encourages minimal dynamic memory allocation.
 
@@ -248,7 +286,7 @@ This is where pointers would be really useful, but also where memory safety beco
 
 To fix this issue, we would need some kind of garbage collection to detect that we still have a pointer to the array and keep the array around. Many languages have very fancy garbage collection algorithms that handle this behind the scenes, but I don't feel confident in my ability to code a top tier GC.
 
-So my solution is to pretty much ban the use of pointers alltogether. 
+So my solution is to pretty much ban aliasing altogether. 
 
 This severely limits what is possible with dynamic memory in Dimension, so I will introduce a few features to bring back some functionality. 
 
@@ -271,51 +309,7 @@ Iterative operations on dynamic memory such as traversing trees or linked lists 
 
 ### Circular data
 
-This memory management strategy makes it impossible to create circular or self referential data. THis makes certain data structures such as the doubly linked list impossible to construct. I hope to come up with a workaround for this particular issue. 
-
-## Links: another memory management idea
-
-If I can make this technique work, it will most likely be used along with the previous method to create structures like doubly linked lists or circular linked lists that could not be created with the other method.
-
-The idea is to introduce a new construct called a "link", which connects  
+This memory management strategy makes it impossible to create circular or self referential data. This makes certain data structures such as the doubly linked list impossible to construct. I hope to come up with a workaround for this particular issue.
 
 
-
-```
-
-type [Node(type: [t])] is (
-  value: [(type)], 
-  previous: ->[Node(type)], 
-  next ->[Node(type)]
-);
-
-type [Texture] is (
-  width: [i],
-  height: [i],
-  img_src: ->[Image]
-);
-
-
-type [Image] is (
-  pixels: 128*128[RGB];
-  references: ->[Texture]+;
-)
-
-my_node: [Node[i]]
-
-my_other_node: [Node[i]]
-
-my_node.previous >-< my_other_node.next;
-
-my_node.previous >-;
-
-
-
-
-```
-
-
-2*([i][f]) = [i][f][i][f]
-
-2$2*([i][f]) = [i][i][f][f]
 
