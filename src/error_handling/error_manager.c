@@ -81,7 +81,12 @@ void print_error(FILE* error_src_txt, error_manager_t* manager, int error, token
         //printf("%s", token.content);
         token_t t;
         tokenize_at(&t, tkzr, err.pos);
-        printf("%s", t.content);
+        if(t.type == TK_NONE){
+          printf("EOF");
+        }
+        else{
+          printf("%s", t.content);
+        }
         destroy_token(&t);
         //printf("[token]");
       }

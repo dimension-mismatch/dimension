@@ -102,7 +102,7 @@ void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* r
       next->identifier = symbol_table_add(&c->symbols, t->content);
     }
     else{
-      error(c, t, 2);
+      error(c, t, E_expr_badtoken);
     }
 
     t = next_token(tkzr);
@@ -113,7 +113,7 @@ void parse_pattern_type_body(tokenizer_t* tkzr, context_t* c, pattern_type_t* re
   token_t* t = current_token(tkzr);
   if(!(t->type == TK_TYPE && t->is_open)){
     //Throw error, expected '['
-    error(c, t, 4);
+    error(c, t, E_pattern_type_no_start);
     return;
   }
   result->type = TYPE_ID_CALL;
@@ -141,7 +141,7 @@ void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* r
   result->constant_lvl = 1;
   result->type = (pattern_type_t){.type = TYPE_ID_VECTOR, .component_count = 0, .components = NULL};
   if(t->type != TK_IDENTIFIER){
-    error(c, t, 0);
+    error(c, t, E_vardec_noname);
     return;
   }
   int name = symbol_table_add(&c->symbols, t->content);
@@ -149,7 +149,7 @@ void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* r
 
   t = next_token(tkzr);
   if(t->type != TK_DECL){
-    error(c, t, 1);
+    error(c, t, E_vardec_nodecl);
   }else{
     result->constant_lvl = t->decl_const_lvl;
   }
@@ -254,12 +254,12 @@ void parse_pattern(tokenizer_t* tkzr, context_t* c, token_type_t end_type, patte
     }
     else if(t->type == end_type){
       if(result->entry_count == 0){
-        error(c, t, 6);
+        error(c, t, E_pattern_empty);
       }
       return;
     }
     else{
-      error(c, t, 2);
+      error(c, t, E_pattern_badtoken);
     }
     t = next_token(tkzr);
   }

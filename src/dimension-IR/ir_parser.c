@@ -44,10 +44,10 @@ void parse_value(tokenizer_t* tkzr, context_t* c, ir_value_t* result, hash_table
   else if(t->type == TK_IDENTIFIER){
     decoded_identifier_t id = decode_identifier(t->content, itable, rf);
     if(id.type == ID_INSTRUCTION){
-      error(c, t, 19);
+      error(c, t, E_IR_badid);
     }
     if(id.type == ID_NOT_DEFINED){
-      error(c, t, 20);
+      error(c, t, E_IR_badreg);
     }
     result->type = VAL_REGISTER;
     result->data = id.data;
@@ -57,7 +57,7 @@ void parse_value(tokenizer_t* tkzr, context_t* c, ir_value_t* result, hash_table
 void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, hash_table_t* itable, register_file_t* rf){
   token_t* t = current_token(tkzr);
   if(t->type != TK_IDENTIFIER){
-    error(c, t, 18);
+    error(c, t, E_IR_noid);
     return;
   }
   decoded_identifier_t id = decode_identifier(t->content, itable, rf);
@@ -77,17 +77,17 @@ void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, h
     t = next_token(tkzr);
 
     if(t->type != TK_IDENTIFIER || t->length != 1 || t->content[0] != '='){
-      error(c, t, 21);
+      error(c, t, E_IR_noeq);
     }
 
     t = next_token(tkzr);
     if(t->type != TK_IDENTIFIER){
-      error(c, t, 22);
+      error(c, t, E_IR_badinstr);
 
     }
     decoded_identifier_t instr_id = decode_identifier(t->content, itable, rf);
     if(instr_id.type != ID_INSTRUCTION){
-      error(c, t, 22);
+      error(c, t, E_IR_badinstr);
     }
     result->opcode = instr_id.data;
     t = next_token(tkzr);

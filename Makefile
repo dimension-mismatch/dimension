@@ -18,6 +18,8 @@ ERROR_INDEX := $(INCLUDE)/standalone/error_index.h
 
 all : init $(ERROR_NAMES) dmsn
 
+enames : $(ERROR_NAMES)
+
 dmsn : $(SRC)/dmsn.c $(OBJECTS)
 	$(CC) $(CFLAGS) -o $@ $^
 

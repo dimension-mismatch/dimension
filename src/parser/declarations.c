@@ -32,7 +32,7 @@ void parse_var_declaration(tokenizer_t* tkzr, context_t* c){
   variable_declaration_t var;
   token_t* t = current_token(tkzr);
   if(t->type != TK_IDENTIFIER){
-    error(c, t, 0);
+    error(c, t, E_vardec_noname);
   }
   else{
     var.var_name = symbol_table_add(&c->symbols, t->content);
@@ -41,7 +41,7 @@ void parse_var_declaration(tokenizer_t* tkzr, context_t* c){
   t = next_token(tkzr);
 
   if(t->type != TK_DECL){
-    error(c, t, 1);
+    error(c, t, E_vardec_nodecl);
   }
   else{
     var.constant_lvl = t->decl_const_lvl;
@@ -72,7 +72,7 @@ void parse_type_of_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* res
   }
 
   if(t->type != TK_VECTOR || !t->is_open){
-    error(c, t, 2); //TODO: more specific error!
+    error(c, t, E_typedec_novalue);
     return;
   }
   t = next_token(tkzr);
@@ -82,25 +82,30 @@ void parse_type_of_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* res
       return;
     }
     if(t->type == TK_FORCE_EXP_END){
-      next_token(tkzr);
+      t = next_token(tkzr);
       continue;
     }
 
     if(detect_var_declaration(tkzr)){
       parse_type_entry(tkzr, c, add_vector_component(result));
     }
-    else if(result->subvector.is_enum){
+    else if(result->subvector.is_enum && t->type == TK_IDENTIFIER){
+      type_entry_t* new = add_vector_component(result);
+      new->is_vector = true;
+      new->name = symbol_table_add(&c->symbols, t->content);
+      new->const_lvl = CL_SUPERCONST;
+      new->subvector.component_count = 0;
+      new->subvector.components = NULL;
+    }
+    else{
       type_entry_t* new = add_vector_component(result);
       new->name = 0;
       new->const_lvl = CL_MUTABLE;
       parse_type_of_type_entry(tkzr, c, new);
     }
-    else{
-      error(c, t, 2);
-    }
     t = next_token(tkzr);
   }
-  error(c, t, 2);
+  error(c, t, E_typedec_eof);
 }
 
 void parse_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* result){
@@ -108,13 +113,13 @@ void parse_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* result){
 
  
   if(t->type != TK_IDENTIFIER){
-    error(c, t, 0);
+    error(c, t, E_typedec_entry_noname);
   }
   result->name = symbol_table_add(&c->symbols, t->content);
   t = next_token(tkzr);
 
   if(t->type != TK_DECL){
-    error(c, t, 1);
+    error(c, t, E_typedec_entry_nodecl);
   }
   result->const_lvl = t->decl_const_lvl;
   t = next_token(tkzr);
@@ -132,7 +137,7 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
   token_t* t = next_token(tkzr);
 
   if(t->type != TK_TYPE || !t->is_open){
-    error(c, t, 5);
+    error(c, t, E_typedec_nolabel);
     return;
   }
   t = next_token(tkzr);
@@ -143,7 +148,7 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
   if(t->type != TK_KEYWORD || !(t->keyword_id == 1 || t->keyword_id == 2)){
     print_token_with_info(t);
     printf("\n");
-    error(c, t, 7);
+    error(c, t, E_typedec_nois);
     // destroy_pattern(&dec.match_pattern);
     // next_newline(tkzr);
     // return;
@@ -186,17 +191,13 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
   bool has_makes = false, has_priority = false, has_does = false;
   while(t->type != TK_ENDLINE){
     if(t->type != TK_KEYWORD){
-      if(has_does || has_makes){
-        error(c, t, 17);
-        break;
-      }
-      error(c, t, 12);
+      error(c, t, E_fndec_nokwd);
       break;
     }
     if(t->keyword_id == 5){
       //makes clause
       if(has_makes){
-        error(c, t, 13);
+        error(c, t, E_fndec_twomakes);
         break;
       }
       has_makes = true;
@@ -211,14 +212,14 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
         parse_one_line_function_body(tkzr, c, line, &dec.return_type);
       }
       else{
-        error(c, t, 2); //TODO: MORE SPECIFIC!!
+        error(c, t, E_fndec_notype); //TODO: MORE SPECIFIC!!
         break;
       }
     }
     else if(t->keyword_id == 7){
       //priority clause
       if(has_priority){
-        error(c, t, 14);
+        error(c, t, E_fndec_twopriority);
         break;
       }
       has_priority = true;
@@ -237,7 +238,7 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
     else if(t->keyword_id == 6){
       //does clause
       if(has_does){
-        error(c, t, 15);
+        error(c, t, E_fndec_twodoes);
         break;
       }
       has_does = true;
@@ -266,7 +267,7 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
       
     }
     else{
-      error(c, t, 12);
+      error(c, t, E_fndec_nokwd);
       break;
     }
     t = next_token(tkzr);

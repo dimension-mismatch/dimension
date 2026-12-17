@@ -98,7 +98,7 @@ void parse_dimension_array(tokenizer_t* tkzr, context_t* c, dimension_array_t* r
     else if(t->type == TK_NUMERIC){
       expression_t* new = add_dimension(result);
       if(t->number.type == NUM_FLOAT || t->number.type == NUM_SCI_FLOAT){
-        error(c, t, 3);
+        error(c, t, E_typeid_bad_dmsn);
         init_expression_unsigned(new, 1);
       }
       else{
@@ -107,7 +107,7 @@ void parse_dimension_array(tokenizer_t* tkzr, context_t* c, dimension_array_t* r
       
     }
     else{
-      error(c, t, 2);
+      error(c, t, (result->dimension_count == 0)? E_typeid_nodmsn : E_typeid_nomoredmsn);
     }
     t = next_token(tkzr);
 
@@ -116,7 +116,7 @@ void parse_dimension_array(tokenizer_t* tkzr, context_t* c, dimension_array_t* r
       break;
     }
     else if(!is_asterisk(t)){
-      error(c, t, 4);
+      error(c, t, E_typeid_no_start);
     }
     t = next_token(tkzr);
   }
@@ -164,7 +164,7 @@ void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, tok
       next->identifier = symbol_table_add(&c->symbols, t->content);
     }
     else{
-      error(c, t, 2);
+      error(c, t, end_type == TK_TYPE ? E_typeid_badtoken : E_expr_badtoken);
       //Throw error (this token can't appear here)
     }
 

@@ -1,21 +1,80 @@
+vardec {
+  noname: in Variable Declaration |@ Expected an identifier for the name of a variable, but instead fount "#T"~
 
-wrong_kwd :
-in Function Declaration |@ Expected a "makes", "does", or "priority" statement, but found "#T" ~
-
-next_err :
-something else~
-
-third_err :
-another thing~
-
-category {
-  sub_err : thing  ~
-  sub_err2 : thing2 ~
-  subcategory {
-    subsuberr : thing3 |@ this is a thing~
-  }
-
-  onedeep : last ~
+  nodecl: in Variable Declaration |@ Expected either :, ::, or ::: to indicate constant level~
 }
 
-back_outside : another_thing
+fndec {
+  nokwd: in Function Declaration |@ Expected a "makes", "does", or "priority" statement, but found "#T"~
+
+  twomakes: in Function Declaration |@ Duplicate 'makes' statement. Functions may only make one type~
+  
+  twopriority: in Function Declaration |@ Duplicate 'priority' statement. Functions may only have one priority~
+
+  twodoes: in Function Declaration |@ Duplicate 'does' clause. Functions may only do one thing~
+
+  notype: in Function Declaration |@ Expected a return type~
+}
+
+typedec {
+  nolabel: in Type Declaration |@ Expected type label in [Square Brackets] after "type" keyword, but instead found "#T"~
+
+  nois: in Type Declaration |@ Expected either "is" or "has" keyword after type label, but instead found "#T"~
+
+  novalue: in Type Declaration |@ Expected a type identifier or list of component types, but instead found "#T"~
+
+  entry {
+    nocomp: in Type Declaration |@ Expected a component type declaration, but found "#T"~
+
+    noname: in Type Declaration |@ Expected a name of a component type, but found "#T"~
+
+    nodecl: in Component Type Declaration |@ Expected either :, ::, or ::: to indicate constant level~
+  }
+
+  
+
+  eof: in Type Declaration |@ Unexpected end-of-file~
+
+
+}
+
+typeid {
+  bad_dmsn: Dimension Type Error|@ Dimension must be a value of type [u] (Unsigned Integer)~
+
+  nodmsn: in Type Identifier |@ Expected a type label "[]" or list of dimensions, but found "#T"~
+
+  nomoredmsn: in Dimension List |@ Expexted a type label "[]" or another dimension, but found "#T"~
+
+  no_start: in Type Identifier |@ Expected either asterisk ("*") or beginning of type label ("["), but found "#T"~
+
+  badtoken: in Syntax Error |@ Unexpected token "#T" in type identifer~
+}
+
+expr {
+  badtoken: Syntax Error |@ Unexpected token "#T" in expression~
+}
+
+pattern {
+  type {
+    no_start: in Type Identifier |@ Expected a type label in [square brackets], but found "#T"~
+  }
+  empty : Empty Pattern |@ Pattern must contain at least one entry: either an identifier, parameter, or type label~
+
+  badtoken: Syntax Error |@ Unexpected token "#T" in pattern~
+
+
+}
+
+IR {
+  noid : in IR Instruction |@ Expected an identifier, but found "#T"~
+
+  badid: in IR Instruction |@ Expected an identifier, but found instruction "#T"~
+
+  novalue: Missing IR Value |@ Expected a register or immediate value, but instead found instruction "#T"~
+
+  badreg: Undefined Register |@ Cannot read from register "#T" because it was not yet defined in this scope~
+
+  noeq: in IR Instruction |@ Expected Assignment operator "=",  but instead found "#T"~
+
+  badinstr: Invalid Instruction Name |@ Expected a name of a valid IR instruction, but instead found "#T"~
+}
