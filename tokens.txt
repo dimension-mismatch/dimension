@@ -1,3 +1,2 @@
-type [q] is [];
+type [L] is oneof (A B C);
 
-#info

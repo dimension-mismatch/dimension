@@ -145,13 +145,17 @@ void print_type_identifier(type_identifier_t* type, context_t* context){
 
 void print_type_entry(type_entry_t* entry, context_t* context){
   if(entry->name){
-    printf(MAGENTA "%s" BLUE, symbol_table_lookup(&context->symbols, entry->name));
-    for(int i = 0; i < entry->const_lvl + 1; i++){
-      printf(":");
+    printf(MAGENTA "%s" RESET_COLOR, symbol_table_lookup(&context->symbols, entry->name));
+    if(entry->is_vector && entry->subvector.component_count == 0){
+      return;
     }
+    printf(BLUE);
+    for(int i = 0; i < entry->const_lvl + 1; i++) printf(":");
+    
+    printf(RESET_COLOR);
   }
   if(entry->is_vector){
-    printf(" %i components\n", entry->subvector.component_count);
+    //printf(" %i components\n", entry->subvector.component_count);
     printf(CYAN);
     printf(entry->subvector.is_enum ? " oneof" : " ");
     printf(RESET_COLOR "(");
