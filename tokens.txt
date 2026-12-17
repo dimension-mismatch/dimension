@@ -1,2 +1,6 @@
-type [L] is oneof (A B C);
+type [L] is [8];
+
+fn a (m :: [8]) makes [8] does {
+  #context
+};
 
