@@ -125,6 +125,8 @@ bool sequence_reduction_pass(pattern_trie_t* trie, sequence_t* seq){
         case SEQ_TYPE_ID:
           next = pattern_trie_node_match_type_identifier(node, entry->type_id);
           break;
+        case SEQ_FORCE_EXP_END:
+          next = NULL;
         default:
           break;
       }
@@ -185,4 +187,9 @@ void collapse_sequence(pattern_trie_t* trie, sequence_t* seq, context_t* c){
     // print_sequence(seq, c);
     // printf("\n");
   }; 
+  for(int i = 0; i < seq->array_size; i++){
+    if(seq->entries[i].type == SEQ_FORCE_EXP_END){
+      remove_entry(seq, i);
+    }
+  }
 }

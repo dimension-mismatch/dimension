@@ -49,9 +49,10 @@ void build_expression(sequence_t* sequence, pattern_trie_t* fn_trie, expression_
           break;
         case SEQ_TYPE_ID:
         case SEQ_IDENTIFIER:
-        case SEQ_EMPTY:
           init_expression_int(result->vector.components + i, 67);
           init_type_identifier_raw_bits(return_type->components + i, 8);
+          break;
+        default:
           break;
       }
       seq_i = next_entry(sequence, seq_i);

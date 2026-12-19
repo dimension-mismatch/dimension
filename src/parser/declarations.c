@@ -212,7 +212,7 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
         parse_one_line_function_body(tkzr, c, line, &dec.return_type);
       }
       else{
-        error(c, t, E_fndec_notype); //TODO: MORE SPECIFIC!!
+        error(c, t, E_fndec_notype);
         break;
       }
     }

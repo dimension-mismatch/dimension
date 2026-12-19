@@ -35,6 +35,7 @@ void sequence_entry_destroy(sequence_entry_t* entry){
 
       break;
     case SEQ_IDENTIFIER:
+    case SEQ_FORCE_EXP_END:
     case SEQ_EMPTY:
       break;
   }
@@ -63,15 +64,26 @@ void init_sequence_identifier_entry(sequence_entry_t* entry){
   entry->type = SEQ_IDENTIFIER;
 }
 
+void init_sequence_gap_entry(sequence_entry_t* entry){
+  entry->type = SEQ_FORCE_EXP_END;
+}
+
 sequence_entry_t* push_entry(sequence_t* sequence){
   sequence->entry_count++;
   sequence->entries = realloc(sequence->entries, ++sequence->array_size * sizeof(sequence_entry_t));
   return sequence->entries + sequence->array_size - 1;
 }
 
+
+//Can only be used to remove the last entry if it was not initialized
+void pop_entry(sequence_t* sequence){
+  sequence->entry_count--;
+  sequence->entries = realloc(sequence->entries, --sequence->array_size * sizeof(sequence_entry_t));
+}
+
 int next_entry(sequence_t* sequence, int i){
   i++;
-  if(i < sequence->entry_count && sequence->entries[i].type == SEQ_EMPTY){
+  if(i < sequence->array_size && sequence->entries[i].type == SEQ_EMPTY){
     return i + sequence->entries[i].empty_jump;
   }
   return i;
@@ -115,6 +127,9 @@ void print_sequence_entry(sequence_entry_t* entry, context_t* context){
       break;
     case SEQ_IDENTIFIER:
       printf(BLACK "\"%s\"" RESET_COLOR, symbol_table_lookup(&context->symbols, entry->identifier));
+      break;
+    case SEQ_FORCE_EXP_END:
+      printf(GREEN BOLD "," RESET_COLOR);
       break;
     case SEQ_TYPE_ID:
       print_type_identifier(entry->type_id, context);

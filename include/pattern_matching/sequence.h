@@ -7,6 +7,7 @@ typedef enum{
   SEQ_TYPE_ID,
   SEQ_IDENTIFIER,
   SEQ_EXPRESSION,
+  SEQ_FORCE_EXP_END,
 }sequence_entry_type_t;
 
 typedef struct{
@@ -34,12 +35,15 @@ void sequence_init(sequence_t* sequence);
 
 sequence_entry_t* push_entry(sequence_t* sequence);
 
+void pop_entry(sequence_t* sequence);
+
 void init_sequence_expression_entry(sequence_entry_t* entry);
 
 void init_sequence_type_identifier_entry(sequence_entry_t* entry);
 
 void init_sequence_identifier_entry(sequence_entry_t* entry);
 
+void init_sequence_gap_entry(sequence_entry_t* entry);
 
 void sequence_destroy(sequence_t* sequence);
 

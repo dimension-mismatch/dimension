@@ -30,10 +30,10 @@ void parse_line(tokenizer_t* tkzr, context_t* c, expression_t* result){
   }
 
   construct_sequence(tkzr, c, &seq, TK_ENDLINE);
+  
 
   build_expression(&seq, &c->fn_trie, result, &return_type, c);
   
-
   destroy_type_identifier(&return_type);
   sequence_destroy(&seq);
   
@@ -144,8 +144,12 @@ void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, tok
     if(t->type == end_type && !((end_type == TK_VECTOR || end_type == TK_TYPE) && t->is_open)){
       break;
     }
+    
     sequence_entry_t* next = push_entry(result);
-    if(t->type == TK_VECTOR && t->is_open){
+    if(t->type == TK_FORCE_EXP_END && end_type == TK_VECTOR){
+      init_sequence_gap_entry(next);
+    }
+    else if(t->type == TK_VECTOR && t->is_open){
       next_token(tkzr);
       init_sequence_expression_entry(next);
       parse_expression(tkzr, c, next->exp, next->return_type);
@@ -164,7 +168,9 @@ void construct_sequence(tokenizer_t* tkzr, context_t* c, sequence_t* result, tok
       next->identifier = symbol_table_add(&c->symbols, t->content);
     }
     else{
+      pop_entry(result);
       error(c, t, end_type == TK_TYPE ? E_typeid_badtoken : E_expr_badtoken);
+
       //Throw error (this token can't appear here)
     }
 

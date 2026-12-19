@@ -1,6 +1,12 @@
 type [L] is [8];
 
 fn a (m :: [8]) makes [8] does {
-  #context
+  
 };
+
+mat : 2*2[8];
+#info
+
+(4 5 2 3 mat);
+#info
 
