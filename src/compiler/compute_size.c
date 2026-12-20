@@ -19,7 +19,6 @@ ir_value_t compute_type_identifier_base_size(type_identifier_t* typeid, program_
 
     }
     case TYPE_ID_CALL : {
-      printf("accessing type #%i\n", typeid->type_id);
       type_declaration_t* typedec = type_lookup(context, typeid->type_id);
       if(typedec->is_static_size){
         return literal_ir_value(typedec->size);

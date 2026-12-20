@@ -1,6 +1,2 @@
-type [L (n :: [8])] is (n)[8];
-#info
-
-type [k] is ([5] [L 3]);
-#info
+type [I] is [8];
 

@@ -80,7 +80,6 @@ ir_value_t program_call_fn_inline(program_t *program, program_t *function, ir_va
   int64_t reg_offset = program->reg_count - function->argument_count;
   int oldc = program->length;
   resize_program(program, function->length);
-  print_program(function);
   for(int i = 0, j = oldc; i < function->length; i++, j++){
     program->instructions[j] = translate_instruction(function->instructions[i], arg_registers,  reg_offset, function->argument_count);
   }

@@ -56,6 +56,7 @@ void construct_type_call(sequence_t* seq, type_declaration_t* type, int type_id,
       case SEQ_EXPRESSION:
         new->exp_args[arg_c++] = *entry->exp;
         free(entry->exp);
+        destroy_type_identifier(entry->return_type);
         free(entry->return_type);
         break;
       case SEQ_TYPE_ID:
