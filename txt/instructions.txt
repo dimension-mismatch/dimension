@@ -1,0 +1,54 @@
+nop: nop
+i {
+  plus: +
+  minus: -
+  times: *
+  div: /
+  mod: %
+  gt: >
+  lt: <
+  min: min
+  max: max
+}
+u {
+  plus: u+
+  minus: u-
+  times: u*
+  div: u/
+  mod: u%
+  gt: u>
+  lt: u<
+  min: umin
+  max: umax
+}
+f {
+  plus: f+
+  minus: f-
+  times: f*
+  div: f/
+  mod: f%
+  gt: f>
+  lt: f<
+  min: fmin
+  max: fmax 
+}
+bitwise {
+  and: &
+  or: |
+  not: !
+  xor: ^
+  sll: <<
+  srl: >>
+  sra: >>>
+}
+logical {
+  and: &&
+  or: ||
+  not: !!
+  xor: ^^
+}
+
+mem {
+  load: load
+  store: store
+}
