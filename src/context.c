@@ -29,7 +29,6 @@ void context_scope_out(context_t* context){
 
 
 void error(context_t* context, token_t* t, int error_id){
-  printf("error thrown at line: %i, col: %i", t->pos.line, t->pos.col);
   throw_error(context->errors, error_id, t->pos);
 }
 

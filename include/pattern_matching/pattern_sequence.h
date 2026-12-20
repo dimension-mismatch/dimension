@@ -25,6 +25,7 @@ typedef struct{
     };
     struct{
       pattern_type_t* var_type;
+      expression_t* var_read;
       const_lvl_t const_lvl;
     };
   };
@@ -62,3 +63,5 @@ void p_remove_entry(p_sequence_t* seq, int i);
 void print_p_sequence(p_sequence_t* seq, context_t* context);
 
 pattern_type_t p_sequence_entry_take_type_id(p_sequence_entry_t* entry);
+
+type_identifier_t p_sequence_entry_take_resolution(p_sequence_entry_t* entry);

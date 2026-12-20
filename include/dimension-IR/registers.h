@@ -12,6 +12,6 @@ void register_file_init(register_file_t* rf);
 
 void register_file_push(register_file_t *rf);
 
-void register_file_push_named(register_file_t *rf, char* name);
+void register_file_push_named(register_file_t *rf, int name);
 
 void destroy_register_file(register_file_t* rf);

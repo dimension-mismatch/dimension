@@ -53,7 +53,7 @@ void print_ir_block(ir_block_t* block, int indent){
   for(int i = 0; i < indent; i++){
     printf(" ");
   }
-  printf("{\n");
+  printf("}\n");
 }
 
 void print_program(program_t* program){ 

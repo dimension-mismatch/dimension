@@ -3,7 +3,7 @@ type [Suit] is oneof (Hearts Spades Diamonds Clubs);
 
 type [Rank] is oneof (A 2 3 4 5 6 7 8 9 10 J Q K);
 
-type [Card] is ([Rank]  [Suit]);
+type [Card] is ([Rank] [Suit]);
 
 type [Deck] is 52[Card]; 
 
@@ -12,9 +12,10 @@ type [grid] is 2[c]
 
 
 
+
 velocity :: [m/s] = 5;
 
-//my_matrix : 3*3[i];
+my_matrix : 3*3[i];
 
 fn (a: [i]) + (b: [i]) makes [i] does {~I
   result = + a b

@@ -116,7 +116,7 @@ void build_pattern_type(p_sequence_t* sequence, pattern_trie_t* type_trie, patte
     p_sequence_entry_t* entry = sequence->entries;
     if(entry->type == PSEQ_TYPE_ID){
       *result = p_sequence_entry_take_type_id(entry);
-      init_type_identifier_raw_bits(resolution, 42);
+      *resolution = p_sequence_entry_take_resolution(entry);
       return;
     }
   }

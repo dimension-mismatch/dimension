@@ -5,7 +5,6 @@
 #include <context.h>
 #include <dimension-IR/registers.h>
 #include <stdio.h>
-#include <stdbool.h>
 #include <stdlib.h>
 
 typedef enum identifier_meaning{
@@ -19,18 +18,19 @@ typedef struct decoded_identifier{
   uint16_t data;
 }decoded_identifier_t;
 
-decoded_identifier_t decode_identifier(char* identifier, hash_table_t* itable, register_file_t* rf){
+decoded_identifier_t decode_identifier(char* identifier, symbol_table_t* symbols, hash_table_t* itable, register_file_t* rf){
   int* instruction = get_value_from_key(itable, identifier);
   if(instruction){
     decoded_identifier_t res = {.type = ID_INSTRUCTION, .data = *instruction};
     return res;
   }
-  int* reg = get_value_from_key(&rf->name_table, identifier);
+  int name = symbol_table_add(symbols, identifier);
+  int* reg = get_value_from_int(&rf->name_table, name);
   if(reg){
     decoded_identifier_t res = {.type = ID_REGISTER, .data = *reg};
     return res;
   }
-  decoded_identifier_t res = {.type = ID_NOT_DEFINED};
+  decoded_identifier_t res = {.type = ID_NOT_DEFINED, .data = name};
   return res;
 }
 
@@ -42,7 +42,7 @@ void parse_value(tokenizer_t* tkzr, context_t* c, ir_value_t* result, hash_table
     result->data = t->number.int_literal;
   }
   else if(t->type == TK_IDENTIFIER){
-    decoded_identifier_t id = decode_identifier(t->content, itable, rf);
+    decoded_identifier_t id = decode_identifier(t->content, &c->symbols, itable, rf);
     if(id.type == ID_INSTRUCTION){
       error(c, t, E_IR_badid);
     }
@@ -60,7 +60,7 @@ void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, h
     error(c, t, E_IR_noid);
     return;
   }
-  decoded_identifier_t id = decode_identifier(t->content, itable, rf);
+  decoded_identifier_t id = decode_identifier(t->content, &c->symbols, itable, rf);
   if(id.type == ID_INSTRUCTION){
     result->dest_register = -1;
     t = next_token(tkzr);
@@ -71,7 +71,7 @@ void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, h
     }
     else{
       result->dest_register = rf->count;
-      register_file_push_named(rf, t->content);
+      register_file_push_named(rf, id.data);
     }
 
     t = next_token(tkzr);
@@ -85,7 +85,7 @@ void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, h
       error(c, t, E_IR_badinstr);
 
     }
-    decoded_identifier_t instr_id = decode_identifier(t->content, itable, rf);
+    decoded_identifier_t instr_id = decode_identifier(t->content, &c->symbols, itable, rf);
     if(instr_id.type != ID_INSTRUCTION){
       error(c, t, E_IR_badinstr);
     }
@@ -117,21 +117,26 @@ void parse_ir_block(tokenizer_t* tkzr, context_t* c, ir_block_t* result, hash_ta
 
 }
 
-void parse_ir(tokenizer_t* tkzr, context_t* c, program_t* result, register_file_t rf){
+void parse_ir(tokenizer_t* tkzr, context_t* c, program_t* result){
   hash_table_t instruction_table;
   init_hash_table_from_array(&instruction_table, instruction_names, instruction_count);
 
   hash_table_t label_table;
   init_hash_table(&label_table);
-  result->registers = rf;
 
-  printf("\n Reading IR with %lu provided arguments\n", rf.count);
+  register_file_t* r = &result->registers;
+  register_file_init(r);
+  for(int i = pattern_trie_current_scope(&c->fn_trie); i < c->fn_trie.match_count; i++){
+    if(c->fn_trie.matches[i].type == MATCH_VARIABLE){
+      int name = c->fn_trie.matches[i].vardec.var_name;
+      register_file_push_named(r, name);
+      printf("%s\n", symbol_table_lookup(&c->symbols, name));
+    }
+  }
   
   parse_ir_block(tkzr, c, &result->root, &instruction_table, &result->registers);
 
   destroy_hash_table(&instruction_table);
   destroy_hash_table(&label_table);
-  printf("after reading ir, we are now at ln %i, col %i\n", tkzr->pos.line, tkzr->pos.col);
-
 }
 

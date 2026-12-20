@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <utils/initialization.h>
+#include <utils/duplication.h>
 //TODO: Do we need pattern function calls? (probably not)
 
 // void construct_fn_call(p_sequence_t* seq, function_definition_t* fn, int fn_id, int entry_index){
@@ -36,7 +37,10 @@
 
 void p_construct_type_call(p_sequence_t* seq, type_declaration_t* type, int type_id, int entry_index){
   pattern_type_t* new = malloc(sizeof(pattern_type_t));
-  init_pattern_type_call(new, type_id, type->match_pattern.exp_count, type->match_pattern.type_count);
+  type_identifier_t* resolution = malloc(sizeof(type_identifier_t));
+  int ec = type->match_pattern.exp_count, tc = type->match_pattern.type_count;
+  init_pattern_type_call(new, type_id, ec, tc);
+  init_type_identifier_call(resolution, type_id, ec, tc);
 
   int i = entry_index;
   int arg_c = 0, type_arg_c = 0;
@@ -44,24 +48,32 @@ void p_construct_type_call(p_sequence_t* seq, type_declaration_t* type, int type
     p_sequence_entry_t* entry = seq->entries + i;
     switch(entry->type){
       case PSEQ_EXPRESSION:
+        copy_expression(resolution->exp_args + arg_c, entry->base_value);
         new->exp_args[arg_c++] = (pattern_value_t){
           .is_param = false,
           .base_value = *entry->base_value
         };
+
+        
       
         free(entry->base_value);
         free(entry->return_type);
         break;
       case PSEQ_PARAMETER:
+        resolution->exp_args[arg_c] = *entry->var_read;
         new->exp_args[arg_c++] = (pattern_value_t){
           .is_param = true,
           .param = {.constant_lvl = entry->const_lvl, .type = *entry->var_type}
         };
+       
         free(entry->var_type);
+        free(entry->var_read);
         break;
       case PSEQ_TYPE_ID:
-        new->type_args[type_arg_c++] = *entry->type_id;
+        new->type_args[type_arg_c] = *entry->type_id;
+        resolution->type_args[type_arg_c++] = *entry->resolution;
         free(entry->type_id);
+        free(entry->resolution);
         break;
       
       default:
@@ -71,7 +83,7 @@ void p_construct_type_call(p_sequence_t* seq, type_declaration_t* type, int type
     i = p_next_entry(seq, i);
   }
 
-  seq->entries[entry_index] = (p_sequence_entry_t){.type = PSEQ_TYPE_ID, .type_id = new};
+  seq->entries[entry_index] = (p_sequence_entry_t){.type = PSEQ_TYPE_ID, .type_id = new, .resolution = resolution};
 }
 
 // void construct_variable_read(p_sequence_t* seq, variable_declaration_t* var, int var_id, int entry_index){

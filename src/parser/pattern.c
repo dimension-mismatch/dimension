@@ -18,7 +18,7 @@
 
 
 void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result, expression_t* resolution);
-void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result);
+void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result, expression_t* resolution);
 void parse_pattern_type(tokenizer_t* tkzr, context_t* c, pattern_type_t* result, type_identifier_t* resolution);
 void parse_pattern_type_body(tokenizer_t* tkzr, context_t* c, pattern_type_t* result, type_identifier_t* resolution);
 
@@ -60,6 +60,7 @@ void parse_pattern_dimension_array(tokenizer_t* tkzr, context_t* c, pattern_dime
     }
     t = next_token(tkzr);
   }
+  return;
 }
 
 void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* result, token_type_t end_type){
@@ -76,10 +77,11 @@ void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* r
       if(detect_var_declaration(tkzr)){
         init_p_sequence_parameter_entry(next);
         pattern_variable_t var;
-        parse_pattern_parameter(tkzr, c, &var);
+        parse_pattern_parameter(tkzr, c, &var, next->var_read);
         
         *next->var_type = var.type;
         next->const_lvl = var.constant_lvl;
+
       }
       else{
         init_p_sequence_expression_entry(next);
@@ -107,6 +109,7 @@ void construct_pattern_sequence(tokenizer_t* tkzr, context_t* c, p_sequence_t* r
 
     t = next_token(tkzr);
   }
+  return;
 }
 
 void parse_pattern_type_body(tokenizer_t* tkzr, context_t* c, pattern_type_t* result, type_identifier_t* resolution){
@@ -124,6 +127,7 @@ void parse_pattern_type_body(tokenizer_t* tkzr, context_t* c, pattern_type_t* re
   build_pattern_type(&seq, &c->type_trie, result, resolution, c); 
 
   p_sequence_destroy(&seq);
+  return;
 }
 
 
@@ -142,7 +146,7 @@ void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* r
   result->type = (pattern_type_t){.type = TYPE_ID_VECTOR, .component_count = 0, .components = NULL};
   if(t->type != TK_IDENTIFIER){
     error(c, t, E_vardec_noname);
-    return;
+    return ;
   }
   int name = symbol_table_add(&c->symbols, t->content);
 
@@ -168,7 +172,7 @@ void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* r
   return;
 }
 
-void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result){
+void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t* result, expression_t* resolution){
   if(!detect_var_declaration(tkzr)){
     *result = (pattern_variable_t){
       .constant_lvl = CL_CONST, 
@@ -179,10 +183,8 @@ void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t
       }};
     return;
   }
-  expression_t resolution;
-  parse_pattern_vardec(tkzr, c, result, &resolution);
-  destroy_expression(&resolution);
 
+  parse_pattern_vardec(tkzr, c, result, resolution);
 
   token_t* t = next_token(tkzr);
   if(t->type == TK_FORCE_EXP_END){
@@ -199,18 +201,22 @@ void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t
       .type = TYPE_ID_VECTOR, 
       .component_count = 1,
       .components = malloc(sizeof(pattern_value_t))}};
-  
+
   pattern_type_t* rtype = &result->type;
   rtype->components[0] = var.type;
+
+  expression_t exp = *resolution;
+  init_expression_vector(resolution, 1);
+  resolution->vector.components[0] = exp;
   
   while(detect_var_declaration(tkzr)){
-    rtype->components = realloc(rtype->components, ++rtype->component_count * sizeof(pattern_value_t));
-    expression_t resolution;
-    pattern_variable_t var;
-    parse_pattern_vardec(tkzr, c, &var, &resolution);
-    rtype->components[rtype->component_count - 1] = var.type;
+    expression_t* new_res = add_exp_vector_component(resolution);
+    pattern_type_t* new_comp = add_ptype_vector_component(rtype);
 
-    destroy_expression(&resolution);
+    pattern_variable_t var;
+    parse_pattern_vardec(tkzr, c, &var, new_res);
+    *new_comp = var.type;
+    
 
     t = next_token(tkzr);
     if(t->type == TK_FORCE_EXP_END){
@@ -221,6 +227,7 @@ void parse_pattern_parameter(tokenizer_t* tkzr, context_t* c, pattern_variable_t
       break;
     }
   }
+  return;
 }
 
 void parse_pattern(tokenizer_t* tkzr, context_t* c, token_type_t end_type, pattern_t* result){
@@ -228,7 +235,6 @@ void parse_pattern(tokenizer_t* tkzr, context_t* c, token_type_t end_type, patte
   *result = (pattern_t){.entries = NULL, .entry_count = 0, .exp_count = 0, .type_count = 0};
   while(t->type != TK_NONE){
     if(t->type == TK_IDENTIFIER){
-      //Takes ownership of token content
       pattern_entry_t* new_entry = add_pattern_entry(result);
 
       *new_entry = (pattern_entry_t){.type = PATTERN_IDENTIFIER, .identifier = symbol_table_add(&c->symbols, t->content)};
@@ -237,14 +243,15 @@ void parse_pattern(tokenizer_t* tkzr, context_t* c, token_type_t end_type, patte
       pattern_entry_t* new_entry = add_pattern_entry(result);
       t = next_token(tkzr);
       new_entry->type = PATTERN_VARIABLE;
-      parse_pattern_parameter(tkzr, c, &new_entry->variable);
+      expression_t resolution;
+      parse_pattern_parameter(tkzr, c, &new_entry->variable, &resolution);
+      destroy_expression(&resolution);
       result->exp_count++;
     }
     else if(t->type == TK_TYPE && t->is_open){
       pattern_entry_t* new_entry = add_pattern_entry(result);
       new_entry->type = PATTERN_TYPE;
       type_identifier_t resolution;
-      t = next_token(tkzr);
       parse_pattern_type(tkzr, c, &new_entry->pattern_type, &resolution);
 
       //TODO: do we need to do something with the resolved type?

@@ -121,24 +121,24 @@ void print_type_identifier(type_identifier_t* type, context_t* context){
   print_dimension_array(&type->dimensions, context);
   switch(type->type){
     case TYPE_ID_RAW_BITS: {
-        printf("[");
-        print_expression(&type->size, context);
-        printf("]");
-        return;
+      printf("[");
+      print_expression(&type->size, context);
+      printf("]");
+      return;
     }
     case TYPE_ID_VECTOR: {
-        printf("(");
-        for(int i = 0; i < type->component_count; i++){
-            print_type_identifier(type->components + i, context);
-            printf(", ");
-        }
-        printf(")");
+      printf("(");
+      for(int i = 0; i < type->component_count; i++){
+          print_type_identifier(type->components + i, context);
+          printf(", ");
+      }
+      printf(")");
     }
     case TYPE_ID_CALL: {
-        type_declaration_t* def = type_lookup(context, type->type_id);
-        printf("[");
-        print_pattern_with_args(&def->match_pattern, type->exp_args,type->type_args, context);
-        printf("]");
+      type_declaration_t* def = type_lookup(context, type->type_id);
+      printf("[");
+      print_pattern_with_args(&def->match_pattern, type->exp_args,type->type_args, context);
+      printf("]");
     }
   }
 }
@@ -274,7 +274,7 @@ void print_pattern_entry(pattern_entry_t* pentry, context_t* context){
 void print_pattern(pattern_t* pattern, context_t* context){
   for(int i = 0; i < pattern->entry_count; i++){
     print_pattern_entry(pattern->entries + i, context);
-    printf(" ");
+    if(i < pattern->entry_count - 1)printf(" ");
   }
  // printf(" (%i total parameters)", pattern->param_count);
 }

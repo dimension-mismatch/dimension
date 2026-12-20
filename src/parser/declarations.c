@@ -177,13 +177,7 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
 
 
   parse_pattern(tkzr, c, TK_KEYWORD, &dec.match);
-  register_file_t registers;
-  register_file_init(&registers);
-  for(int i = pattern_trie_current_scope(&c->fn_trie); i < c->fn_trie.match_count; i++){
-    if(c->fn_trie.matches[i].type == MATCH_VARIABLE){
-      //register_file_push_named(&registers, c->fn_trie.matches[i].vardec.var_name);
-    }
-  }
+  
   t = current_token(tkzr);
   
   dec.is_IR = false;
@@ -257,9 +251,8 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
       if(t->type == TK_IR){
         dec.is_IR = true;
         t = next_token(tkzr);
-        parse_ir(tkzr, c, &dec.ir, registers);
+        parse_ir(tkzr, c, &dec.ir);
         t = next_token(tkzr);
-        print_token_with_info(t);
       }
       else{
         parse_block(tkzr, c, &dec.body);
@@ -274,7 +267,6 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
   }
 
   context_scope_out(c);
-  destroy_register_file(&registers);
   if(!has_does){
     destroy_function_definition(&dec);
     

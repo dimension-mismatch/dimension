@@ -119,3 +119,10 @@ pattern_type_t p_sequence_entry_take_type_id(p_sequence_entry_t* entry){
   entry->type_id = NULL;
   return result;
 }
+
+type_identifier_t p_sequence_entry_take_resolution(p_sequence_entry_t* entry){
+  type_identifier_t result = *entry->resolution;
+  free(entry->resolution);
+  entry->resolution = NULL;
+  return result;
+}

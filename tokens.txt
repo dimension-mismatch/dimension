@@ -1,12 +1,12 @@
 type [L] is [8];
+#info
 
-fn a (m :: [8]) makes [8] does {
+fn a (m :: [L], n :: [L]) makes [L] does {
   
 };
 
-mat : 2*2[8];
-#info
+fn .do_thing(k :: [8]) makes [8] does {~
+  
+  + k 3
 
-(4 5 2 3 mat);
-#info
-
+~};

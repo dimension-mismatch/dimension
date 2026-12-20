@@ -28,6 +28,18 @@ type_entry_t* add_vector_component(type_entry_t* entry){
   return entry->subvector.components + c - 1;
 }
 
+expression_t* add_exp_vector_component(expression_t* exp){
+  int c = ++exp->vector.component_count;
+  exp->vector.components = realloc(exp->vector.components, c * sizeof(expression_t));
+  return exp->vector.components + c - 1;
+}
+
+pattern_type_t* add_ptype_vector_component(pattern_type_t* ptype){
+  int c = ++ptype->component_count;
+  ptype->components = realloc(ptype->components, c * sizeof(pattern_type_t));
+  return ptype->components + c - 1;
+}
+
 expression_t* add_line(block_t* block){
   int c = ++block->line_count;
   block->lines = realloc(block->lines, c * sizeof(expression_t));
