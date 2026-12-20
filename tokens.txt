@@ -1,12 +1,6 @@
-type [L] is [8];
+type [L (n :: [8])] is (n)[8];
 #info
 
-fn a (m :: [L], n :: [L]) makes [L] does {
-  
-};
+type [k] is ([5] [L 3]);
+#info
 
-fn .do_thing(k :: [8]) makes [8] does {~
-  
-  + k 3
-
-~};

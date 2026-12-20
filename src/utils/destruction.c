@@ -1,6 +1,6 @@
 #include <utils/destruction.h>
 #include <stdlib.h>
-#include <dimension-IR/ir_construct_utils.h>
+#include <dimension-IR/program.h>
 
 void destroy_block(block_t* block){
   DESTROY_ARRAY(block, line_count, lines, expression)
@@ -57,7 +57,7 @@ void destroy_type_declaration(type_declaration_t* typedec){
   destroy_pattern(&typedec->match_pattern);
   destroy_type_entry(&typedec->entry);
   if(!typedec->is_static_size){
-//    destroy_program(&typedec->compute_size);
+    destroy_program(&typedec->compute_size);
   }
 }
 

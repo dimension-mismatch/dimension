@@ -1,7 +1,8 @@
 #include <compiler/compute_size.h>
 #include <compiler/compiler.h>
 
-#include <dimension-IR/program_builder.h>
+#include <dimension-IR/program.h>
+#include <dimension-IR/constant_folding.h>
 #include <context.h>
 #include <stdlib.h>
 
@@ -23,14 +24,11 @@ ir_value_t compute_type_identifier_base_size(type_identifier_t* typeid, program_
       if(typedec->is_static_size){
         return literal_ir_value(typedec->size);
       }
-      ir_value_t* args = malloc(typeid->exp_count * sizeof(ir_value_t));
+      ir_value_t args[typeid->exp_count];
       for(int i = 0; i < typeid->exp_count; i++){
         args[i] = compile_expression(typeid->exp_args + i, program, context, var_table);
       }
-      uint16_t return_reg;
-      program_call_fn_inline(program, &typedec->compute_size, args, &return_reg);
-      free(args);
-      return register_ir_value(return_reg);
+      return program_call_fn_inline(program, &typedec->compute_size, args);
     }
   }
 }
@@ -42,7 +40,7 @@ ir_value_t compute_dimension_array_multiplier(dimension_array_t* array, program_
   
   ir_value_t result = compile_expression(array->dimensions, program, context, var_table);
   if(array->dimension_count == 1) return result;
-  register_file_push(&program->registers);
+  
   for(int i = 1; i < array->dimension_count; i++){
     ir_value_t a = compile_expression(array->dimensions + i, program, context, var_table);
     result = program_append_instruction_new_reg(program, UMULTIPLY_INSTR, result, a);
@@ -81,21 +79,32 @@ ir_value_t compute_type_entry_size(type_entry_t* entry, program_t* program, cont
 }
 
 
-void compute_size(type_declaration_t *typedec, context_t* context){
+void compute_size(type_declaration_t *typedec, context_t* c){
   
   typedec->is_static_size = false;
-  program_init(&typedec->compute_size);
+  program_t* p = &typedec->compute_size;
+  program_init(p);
   hash_table_t var_table;
   init_hash_table(&var_table);
-  register_file_push(&typedec->compute_size.registers);
-  ir_value_t result = compute_type_entry_size(&typedec->entry, &typedec->compute_size, context, &var_table);
+
+  for(int i = pattern_trie_current_scope(&c->fn_trie); i < c->fn_trie.match_count; i++){
+    if(c->fn_trie.matches[i].type == MATCH_VARIABLE){
+      hash_int_value(&var_table, i, add_register(p).data);
+
+    }
+  }
+  p->argument_count = p->reg_count;
+
+  ir_value_t result = compute_type_entry_size(&typedec->entry, p, c, &var_table);
+  if(result.type == VAL_REGISTER){
+    p->instructions[p->length - 1].dest_register = -2;
+    result = constant_fold_program(p);
+  }
+  
   if(result.type == VAL_LITERAL){
-    destroy_program(&typedec->compute_size);
+    destroy_program(p);
     typedec->is_static_size = true;
     typedec->size = result.data;
   }
-  else{
-    typedec->compute_size.root.instructions[typedec->compute_size.root.length - 1].dest_register = 0;
-  }
-  destroy_hash_table(&var_table);
+  destroy_int_hash_table(&var_table);
 }

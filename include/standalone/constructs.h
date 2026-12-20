@@ -1,6 +1,6 @@
 #pragma once
 #include <tokens/tokenizer.h>
-#include <ir_constructs.h>
+#include <dimension-IR/program.h>
 #include <stdbool.h>
 
 struct type_identifier;

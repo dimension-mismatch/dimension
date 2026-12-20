@@ -1,8 +1,8 @@
 #include <compiler/compiler.h>
 #include <hash_table/hash_table.h>
-#include <dimension-IR/program_builder.h>
+#include <dimension-IR/program.h>
+#include <dimension-IR/ir_printing.h>
 
-#include <stdlib.h>
 
 
 ir_value_t compile_expression(expression_t* expr, program_t* program, context_t* c, hash_table_t* var_table){
@@ -23,7 +23,7 @@ ir_value_t compile_expression(expression_t* expr, program_t* program, context_t*
           return literal_ir_value((uint64_t)expr->value_literal.u);
       }
     case EXP_READ_VAR: {
-      int* val = get_value_from_int(var_table, expr->read_var_id);
+      uint64_t* val = get_value_from_int(var_table, expr->read_var_id);
       if(!val) return literal_ir_value(0);
       return register_ir_value(*val);
     }
@@ -35,16 +35,16 @@ ir_value_t compile_expression(expression_t* expr, program_t* program, context_t*
       function_definition_t fn = match.fndec;
       if(!fn.is_IR) return literal_ir_value(0); //TODO: compile functions into IR
 
-      ir_value_t* args = malloc(expr->function_call.exp_count * sizeof(ir_value_t));
+      ir_value_t args[expr->function_call.exp_count];
       for(int i = 0; i < expr->function_call.exp_count; i++){
         args[i] = compile_expression(expr->function_call.exp_args + i, program, c, var_table);
       }
-      uint16_t return_register_id;
       //TODO: don't always call functions inline
-      program_call_fn_inline(program, &fn.ir, args, &return_register_id);
-      free(args);
-      printf("return register: %i\n", return_register_id );
-      return register_ir_value(return_register_id);
+      ir_value_t result = program_call_fn_inline(program, &fn.ir, args);
+      printf("returning: ");
+      print_value(&result);
+      printf("\n");
+      return result;
     }
   }
 }
@@ -58,8 +58,7 @@ program_t compile_program(block_t ast, context_t* c){
     trie_match_result_t match = c->fn_trie.matches[i];
     if(match.type == MATCH_VARIABLE){
       //if(fn_trie->matches[i].vardec.constant_lvl != 3){ //superconsts are not compiled as regular variables
-      hash_int_value(&var_table, match.index, out.registers.count);  
-      register_file_push(&out.registers); //TODO: determine size of variables
+      hash_int_value(&var_table, match.index, add_register(&out).data);  
         
       //}
     }

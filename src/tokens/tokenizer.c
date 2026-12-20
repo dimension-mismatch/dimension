@@ -365,7 +365,7 @@ void read_token(token_t* token, tokenizer_t* tkzr){
     token->type = TK_DIRECTIVE;
     finish_identifier_token(token, tkzr);
     
-    int* id = get_value_from_key(&tkzr->directive_table, token->content + 1);
+    uint64_t* id = get_value_from_key(&tkzr->directive_table, token->content + 1);
     if(id){
       token->keyword_id = *id;
     }
@@ -390,7 +390,7 @@ void read_token(token_t* token, tokenizer_t* tkzr){
   if(is_alphanumeric(ch)){
     finish_identifier_token(token, tkzr);
 
-    int* keyword_id = get_value_from_key(&tkzr->keyword_table, token->content);
+    uint64_t* keyword_id = get_value_from_key(&tkzr->keyword_table, token->content);
     if(keyword_id){
       token->type = TK_KEYWORD;
       token->keyword_id = *keyword_id;

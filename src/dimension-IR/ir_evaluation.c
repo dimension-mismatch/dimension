@@ -1,5 +1,7 @@
-#include <dimension-IR/ir_evaluation.h>
+#include <dimension-IR/program.h>
+
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
 uint64_t d2i(double d){
@@ -52,6 +54,7 @@ uint64_t evaluate_instruction(uint8_t opcode, uint64_t op_a, uint64_t op_b){
     case 39: 
       return (op_a || op_b) && !(op_a && op_b);
     case 40:
+    case 41:
       return 0;
     default:
       break;

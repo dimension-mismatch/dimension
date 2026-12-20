@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ir_constructs.h>
+#include <dimension-IR/program.h>
 #include <context.h>
 #include <stdint.h>
 

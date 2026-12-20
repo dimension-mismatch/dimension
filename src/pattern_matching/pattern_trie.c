@@ -55,13 +55,13 @@ pattern_trie_node_t* lookup_node(pattern_trie_node_t* node, type_lookup_t* looku
 }
 
 pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, int identifier){
-  int* child_index = get_value_from_int(&node->next_identifiers, identifier);
+  uint64_t* child_index = get_value_from_int(&node->next_identifiers, identifier);
   if(!child_index) return NULL;
   return node->children[*child_index];
 }
 
 pattern_trie_node_t* pattern_trie_node_match_type_identifier(pattern_trie_node_t* node, type_identifier_t* typeid){
-  int* lid = get_value_from_hash(&node->next_parameters, type_unique_ish_id(typeid));
+  uint64_t* lid = get_value_from_hash(&node->next_parameters, type_unique_ish_id(typeid));
   if(!lid) return NULL;
   type_lookup_t* lookup = node->lookups + *lid;
   for(int i = 0; i < lookup->count; i++){
@@ -77,7 +77,7 @@ pattern_trie_node_t* pattern_trie_node_match_type_identifier(pattern_trie_node_t
 }
 
 pattern_trie_node_t* pattern_trie_node_match_expression(pattern_trie_node_t* node, type_identifier_t* return_type, const_lvl_t const_lvl){
-  int* lid = get_value_from_hash(&node->next_parameters, type_unique_ish_id(return_type));
+  uint64_t* lid = get_value_from_hash(&node->next_parameters, type_unique_ish_id(return_type));
   if(!lid) return NULL;
   type_lookup_t* lookup = node->lookups + *lid;
 
@@ -94,7 +94,7 @@ pattern_trie_node_t* pattern_trie_node_match_expression(pattern_trie_node_t* nod
 }
 
 pattern_trie_node_t* pattern_trie_node_match_pattern_type(pattern_trie_node_t* node, pattern_type_t* ptype){
-  int* lid = get_value_from_hash(&node->next_pattern_types, pattern_type_unique_ish_id(ptype));
+  uint64_t* lid = get_value_from_hash(&node->next_pattern_types, pattern_type_unique_ish_id(ptype));
   if(!lid) return NULL;
   type_lookup_t* lookup = node->lookups + *lid;
   for(int i = 0; i < lookup->count; i++){
@@ -109,7 +109,7 @@ pattern_trie_node_t* pattern_trie_node_match_pattern_type(pattern_trie_node_t* n
 }
 
 pattern_trie_node_t* pattern_trie_node_match_pattern_variable(pattern_trie_node_t* node, pattern_type_t* var_type){
-  int* lid = get_value_from_hash(&node->next_parameters, pattern_type_unique_ish_id(var_type));
+  uint64_t* lid = get_value_from_hash(&node->next_parameters, pattern_type_unique_ish_id(var_type));
   if(!lid) return NULL;
   type_lookup_t* lookup = node->lookups + *lid;
   for(int i = 0; i < lookup->count; i++){
@@ -199,7 +199,7 @@ void pattern_trie_push_pattern(pattern_trie_t* trie, pattern_t* pattern, trie_ma
         break;
       case PATTERN_VARIABLE: {
         hash_t uiid = pattern_type_unique_ish_id(&entry->variable.type);
-        int *mip = get_value_from_hash(&node->next_parameters, uiid);
+        uint64_t *mip = get_value_from_hash(&node->next_parameters, uiid);
         int match_index;
         if(!mip){ 
           match_index = push_new_type_lookup(node);
@@ -213,7 +213,7 @@ void pattern_trie_push_pattern(pattern_trie_t* trie, pattern_t* pattern, trie_ma
       }
       case PATTERN_TYPE: {
         hash_t uiid = pattern_type_unique_ish_id(&entry->pattern_type);
-        int *mip = get_value_from_hash(&node->next_pattern_types, uiid);
+        uint64_t *mip = get_value_from_hash(&node->next_pattern_types, uiid);
         int match_index;
         if(!mip){ 
           match_index = push_new_type_lookup(node);
@@ -373,14 +373,14 @@ void pattern_trie_pop_pattern(pattern_trie_t* trie, int match_to_remove){
       break;
     case PATTERN_VARIABLE: {
       hash_t uiid = pattern_type_unique_ish_id(&slice_pattern->variable.type);
-      int *mip = get_value_from_hash(&node->next_parameters, uiid);
+      uint64_t *mip = get_value_from_hash(&node->next_parameters, uiid);
       int match_index = mip? *mip : 0;
       child_index = lookup_pop_pattern(node, match_index, slice_pattern);
       break;
     }
     case PATTERN_TYPE: {
       hash_t uiid = pattern_type_unique_ish_id(&slice_pattern->pattern_type);
-      int *mip = get_value_from_hash(&node->next_pattern_types, uiid);
+      uint64_t *mip = get_value_from_hash(&node->next_pattern_types, uiid);
       int match_index = mip? *mip : 0;
       child_index = lookup_pop_pattern(node, match_index, slice_pattern);
       break;

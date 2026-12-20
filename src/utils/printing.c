@@ -1,7 +1,7 @@
 #include <utils/printing.h>
 #include <constructs.h>
 #include <colors.h>
-#include <dimension-IR/ir_construct_utils.h>
+#include <dimension-IR/ir_printing.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -98,7 +98,12 @@ void print_expression(expression_t* exp, context_t* context){
       printf(")");
       break;
     case EXP_READ_VAR:{
-      int name = variable_lookup(context, exp->read_var_id)->var_name;
+      variable_declaration_t* var = variable_lookup(context, exp->read_var_id);
+      if(!var){
+        printf(GREEN "_" RESET_COLOR);
+        return;
+      }
+      int name = var->var_name;
       printf(GREEN "%s" RESET_COLOR, symbol_table_lookup(&context->symbols, name));
       break;
     } 
@@ -180,8 +185,7 @@ void print_type_declaration(type_declaration_t* typedec, context_t* context){
     printf(" (%lu Bytes)", typedec->size);
     return;
   }
- // printf("\n Size Program: \n");
-//  print_program(&typedec->compute_size);
+  printf(" (Variable size)");
 }
 
 void print_variable_declaration(variable_declaration_t* vardec, context_t* context){

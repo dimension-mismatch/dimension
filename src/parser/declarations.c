@@ -4,6 +4,7 @@
 #include <parser/pattern.h>
 #include <parser/parser.h>
 #include <dimension-IR/ir_parser.h>
+#include <compiler/compute_size.h>
 #include <tokens/tokenizer.h>
 
 
@@ -12,6 +13,7 @@
 #include <utils/printing.h>
 #include <utils/addition.h>
 #include <utils/destruction.h>
+
 
 
 bool detect_var_declaration(tokenizer_t* tkzr){
@@ -149,19 +151,17 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
     print_token_with_info(t);
     printf("\n");
     error(c, t, E_typedec_nois);
-    // destroy_pattern(&dec.match_pattern);
-    // next_newline(tkzr);
-    // return;
   }
   dec.is_is = (t->keyword_id == 1);
   
   t = next_token(tkzr);
   parse_type_of_type_entry(tkzr, c, &dec.entry);
 
+  compute_size(&dec, c);
   context_scope_out(c);
-
+  
   pattern_trie_push_type(&c->type_trie, &dec);
-
+  
   next_newline(tkzr);
 }
 

@@ -7,7 +7,7 @@
 #include <utils/addition.h>
 #include <utils/printing.h>
 
-#include <dimension-IR/ir_construct_utils.h>
+#include <dimension-IR/ir_printing.h>
 
 #include <stdio.h>
 
@@ -37,6 +37,10 @@ void print_last(enum parse_type last, context_t* c, block_t* b){
     case PARSE_TYPE: {
       type_declaration_t* t = &c->type_trie.matches[c->type_trie.match_count - 1].typedec;
       print_type_declaration(t, c);
+      if(!t->is_static_size){
+        print_program(&t->compute_size);
+      }
+      
       break;
     }
   } 

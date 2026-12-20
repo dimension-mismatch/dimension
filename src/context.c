@@ -51,16 +51,19 @@ void print_context(context_t* c){
 }
 
 type_declaration_t* type_lookup(context_t* context, int type_id){
+  if(type_id >= context->type_trie.match_count) return NULL;
   trie_match_result_t* match = context->type_trie.matches + type_id;
   return &match->typedec;
 }
 
 variable_declaration_t* variable_lookup(context_t* context, int var_id){
+  if(var_id >= context->fn_trie.match_count) return NULL;
   trie_match_result_t* match = context->fn_trie.matches + var_id;
   return &match->vardec;
 }
 
 function_definition_t* function_lookup(context_t* context, int fn_id){
+  if(fn_id >= context->fn_trie.match_count) return NULL;
   trie_match_result_t* match = context->fn_trie.matches + fn_id;
   return &match->fndec;
 }
