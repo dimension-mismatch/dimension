@@ -14,11 +14,17 @@ ERROR_SRC := txt/errors.txt
 ERROR_NAMES := $(INCLUDE)/standalone/error_names.h
 ERROR_INDEX := $(INCLUDE)/standalone/error_index.h
 
+INSTR_SRC := txt/instructions.txt
+INSTR_NAMES := $(INCLUDE)/dimension-IR/instruction_names.h
+INSTR_INDEX := $(SRC)/dimension-IR/instruction_names.c
+
 .PHONY: clean init all
 
-all : init $(ERROR_NAMES) dmsn
+all : init enames inames dmsn
 
 enames : $(ERROR_NAMES)
+
+inames : $(INSTR_NAMES)
 
 dmsn : $(SRC)/dmsn.c $(OBJECTS)
 	$(CC) $(CFLAGS) -o $@ $^
@@ -58,5 +64,11 @@ memory_test: $(TESTS)/memory_test.c $(BUILD)/memory/string_arena.o $(BUILD)/memo
 index: $(SRC)/error_handling/index.c 
 	$(CC) -o $@ $<
 
+IRindex: $(SRC)/dimension-IR/index.c
+	$(CC) -o $@ $<
+
 $(ERROR_NAMES): $(ERROR_SRC) index
 	./index $(ERROR_SRC) $(ERROR_NAMES) $(ERROR_INDEX)
+
+$(INSTR_NAMES) : $(INSTR_SRC) IRindex
+	./IRindex $(INSTR_SRC) $(INSTR_NAMES) $(INSTR_INDEX)

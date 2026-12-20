@@ -3,10 +3,6 @@
 #include <hash_table/hash_table.h>
 #include <context.h>
 
-#include <stdio.h>
-#include <stdlib.h>
-
-
 typedef enum identifier_meaning{
   ID_REGISTER,
   ID_INSTRUCTION,
@@ -63,6 +59,7 @@ void parse_instruction(tokenizer_t* tkzr, context_t* c, instruction_t* result, h
   decoded_identifier_t id = decode_identifier(t->content, &c->symbols, itable, &program->reg_table);
   if(id.type == ID_INSTRUCTION){
     result->dest_register = -1;
+    result->opcode = id.data;
     t = next_token(tkzr);
   }
   else{

@@ -53,7 +53,7 @@ void read_block(FILE* srcfile, FILE* dstfile, string_t* s, index_t* idx){
       push_char(s, ch);
       ch = fgetc(srcfile);
     }
-    if(ch != ':'){
+    if(ch != ':' && ch != '{'){
       ch = consume_whitespace(srcfile);
     }
     if(ch == ':'){

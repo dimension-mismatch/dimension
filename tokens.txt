@@ -1,2 +1,6 @@
-type [I] is [8];
+type [i32] is [4];
 
+fn (a :: [i32]) + (b :: [i32]) makes [i32] does {~
+  u% a b
+~};
+#info

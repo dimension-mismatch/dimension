@@ -4,11 +4,8 @@
 #include <dimension-IR/program.h>
 #include <dimension-IR/constant_folding.h>
 #include <context.h>
-#include <stdlib.h>
+#include <dimension-IR/instruction_names.h>
 
-#define UMULTIPLY_INSTR 12
-#define UADD_INSTR 10
-#define UMAX_INSTR 19
 
 ir_value_t compute_type_identifier_base_size(type_identifier_t* typeid, program_t* program, context_t* context, hash_table_t* var_table){
   switch(typeid->type){
@@ -42,7 +39,7 @@ ir_value_t compute_dimension_array_multiplier(dimension_array_t* array, program_
   
   for(int i = 1; i < array->dimension_count; i++){
     ir_value_t a = compile_expression(array->dimensions + i, program, context, var_table);
-    result = program_append_instruction_new_reg(program, UMULTIPLY_INSTR, result, a);
+    result = program_append_instruction_new_reg(program, I_u_times, result, a);
   }
   return result;
 }
@@ -53,7 +50,7 @@ ir_value_t compute_type_identifier_size(type_identifier_t* typeid, program_t* pr
     return base_size;
   }
   ir_value_t dimension_multiplier = compute_dimension_array_multiplier(&typeid->dimensions, program, context, var_table);
-  return program_append_instruction_new_reg(program, UMULTIPLY_INSTR, base_size, dimension_multiplier);
+  return program_append_instruction_new_reg(program, I_u_times, base_size, dimension_multiplier);
 }
 
 ir_value_t compute_type_entry_size(type_entry_t* entry, program_t* program, context_t* context, hash_table_t* var_table){
@@ -67,14 +64,14 @@ ir_value_t compute_type_entry_size(type_entry_t* entry, program_t* program, cont
   }
   uint64_t enum_data_size = 1;
   ir_value_t enum_offset = literal_ir_value(enum_data_size);
-  uint8_t opcode = entry->subvector.is_enum? UMAX_INSTR : UADD_INSTR;
+  uint8_t opcode = entry->subvector.is_enum? I_u_max : I_u_plus;
 
   ir_value_t sum = compute_type_entry_size(entry->subvector.components, program, context, var_table);
   for(int i = 1; i < entry->subvector.component_count; i++){
     ir_value_t e_n = compute_type_entry_size(entry->subvector.components + i, program, context, var_table);
     sum = program_append_instruction_new_reg(program, opcode, sum, e_n);
   }
-  return entry->subvector.is_enum? program_append_instruction_new_reg(program, UADD_INSTR, enum_offset, sum) : sum;
+  return entry->subvector.is_enum? program_append_instruction_new_reg(program, I_u_plus, enum_offset, sum) : sum;
 }
 
 
