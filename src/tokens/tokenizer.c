@@ -5,6 +5,7 @@
 
 #include <tokens/tokenizer.h>
 #include <hash_table/hash_table.h>
+#include <dimension-IR/instruction_names.h>
 
 const int keyword_count = 9;
 const char* keywords[] = {"type","is",  "has","oneof", "fn", "makes", "does", "priority", "return"};
@@ -194,7 +195,13 @@ void print_token(token_t* token){
       printf(BLACK ";" RESET_COLOR);
       break;
     case TK_DIRECTIVE:
-      printf(RED "%s (%i)" RESET_COLOR, token->content, token->keyword_id);
+      printf(RED "%s" RESET_COLOR, token->content);
+      break;
+    case TK_ASSIGNMENT:
+      printf(WHITE BOLD "=" RESET_COLOR);
+      break;
+    case TK_INSTRUCTION:
+      printf(GREEN BOLD "%s" RESET_COLOR, instruction_names[token->keyword_id]);
       break;
     default:
       printf("NONE        ");
@@ -208,6 +215,7 @@ void print_token(token_t* token){
 void tokenizer_destroy(tokenizer_t* tokenizer){
   destroy_hash_table(&tokenizer->keyword_table);
   destroy_hash_table(&tokenizer->directive_table);
+  destroy_hash_table(&tokenizer->instruction_table);
   for(int i = 0; i < TOKEN_BUFFER_SIZE; i++){
     destroy_token(tokenizer->buffer + i);
   }
@@ -325,6 +333,14 @@ void finish_identifier_token(token_t* token, tokenizer_t* tkzr){
   undo_char(ch, tkzr);
 }
 
+void finish_ir_identifer_token(token_t* token, tokenizer_t* tkzr){
+  char ch;
+  while(next_char(&ch, tkzr) && !is_whitespace(ch) && ch != '='){
+    push_char(token, ch);
+  }
+  undo_char(ch, tkzr);
+}
+
 void finish_symbolic_token(token_t* token, tokenizer_t* tkzr){
   char ch;
   while(next_char(&ch, tkzr) && !is_whitespace(ch) && !is_alphanumeric(ch) && !is_defined_symbol(ch)){
@@ -360,6 +376,34 @@ void read_token(token_t* token, tokenizer_t* tkzr){
   if(ch != '\"' && ch != '\''){
     push_char(token, ch);
   }
+  if(is_numeric(ch)){
+    token->type = TK_NUMERIC;
+    token->number.type = NUM_DECIMAL_INT;
+    finish_numeric_token(token, tkzr);
+    parse_numeric_value(token);
+    destroy_token(token);
+    return;
+  }
+  if(tkzr->pos.in_IR){
+    if(ch == '='){
+      token->type = TK_ASSIGNMENT;
+      return;
+    }
+    if(ch == '~'){
+      token->type = TK_IR;
+      tkzr->pos.in_IR = false;
+      return;
+    }
+    token->type = TK_IDENTIFIER;
+    finish_ir_identifer_token(token, tkzr);
+    uint64_t* id = get_value_from_key(&tkzr->instruction_table, token->content);
+    if(id){
+      token->keyword_id = *id;
+      token->type = TK_INSTRUCTION;
+    }
+    return;
+  }
+
 
   if(ch == '#'){
     token->type = TK_DIRECTIVE;
@@ -377,14 +421,7 @@ void read_token(token_t* token, tokenizer_t* tkzr){
   }
   
 
-  if(is_numeric(ch)){
-    token->type = TK_NUMERIC;
-    token->number.type = NUM_DECIMAL_INT;
-    finish_numeric_token(token, tkzr);
-    parse_numeric_value(token);
-    destroy_token(token);
-    return;
-  }
+
   
   token->type = TK_IDENTIFIER;
   if(is_alphanumeric(ch)){
@@ -424,6 +461,7 @@ void read_token(token_t* token, tokenizer_t* tkzr){
       break;
     case '~':
       token->type = TK_IR;
+      tkzr->pos.in_IR = true;
       break;
     case ';':
       token->type = TK_ENDLINE;
@@ -445,7 +483,6 @@ void read_token(token_t* token, tokenizer_t* tkzr){
 
 void add_token(tokenizer_t* tkzr){
   if(tkzr->buffer_length == TOKEN_BUFFER_SIZE){
-    printf("queue at capacity\n");
     return;
   }
   tkzr->buffer_length++;
@@ -465,7 +502,7 @@ void take_token(tokenizer_t* tkzr){
 
 
 void tokenizer_init(tokenizer_t* tokenizer, FILE* file){
-  tokenizer->pos = (position_t){.col = 1, .line = 1, .offset = 0};
+  tokenizer->pos = (position_t){.col = 1, .line = 1, .offset = 0, .in_IR = false};
   tokenizer->file = file;
   tokenizer->buffer = calloc(TOKEN_BUFFER_SIZE, sizeof(token_t));
 
@@ -476,6 +513,7 @@ void tokenizer_init(tokenizer_t* tokenizer, FILE* file){
   //Creating a table to look up keywords
   init_hash_table_from_array(&tokenizer->keyword_table, keywords, keyword_count);
   init_hash_table_from_array(&tokenizer->directive_table, directives, directive_count);
+  init_hash_table_from_array(&tokenizer->instruction_table, instruction_names, instruction_count);
 
   for(int i = 0; i < TOKEN_BUFFER_SIZE; i++){
     add_token(tokenizer);

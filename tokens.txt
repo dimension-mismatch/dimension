@@ -1,6 +1,8 @@
 type [i32] is [4];
 
 fn (a :: [i32]) + (b :: [i32]) makes [i32] does {~
-  u% a b
+  u = f+ a b
+  i = >> u 3
+  + i 5
 ~};
 #info

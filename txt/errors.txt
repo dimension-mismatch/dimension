@@ -62,13 +62,13 @@ pattern {
 
   badtoken: Syntax Error |@ Unexpected token "#T" in pattern~
 
-
+ 
 }
 
 IR {
-  noid : in IR Instruction |@ Expected an identifier, but found "#T"~
+  noid : in IR Instruction |@ Expected an identifier or valid IR instruction "#T"~
 
-  badid: in IR Instruction |@ Expected an identifier, but found instruction "#T"~
+  badid: in IR Instruction |@ Expected an identifier or numeric literal, but found "#T"~
 
   novalue: Missing IR Value |@ Expected a register or immediate value, but instead found instruction "#T"~
 

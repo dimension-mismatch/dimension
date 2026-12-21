@@ -6,9 +6,10 @@
 #define TOKEN_BUFFER_SIZE 10
 
 typedef struct{
-    int line;
-    int col;
-    int offset;
+  int line;
+  int col;
+  int offset;
+  bool in_IR;
 }position_t;
 
 typedef enum{
@@ -17,19 +18,18 @@ typedef enum{
   TK_IDENTIFIER,
 
   TK_KEYWORD,
-
   TK_DECL,
 
   TK_TYPE,
-
   TK_VECTOR,
-
   TK_BLOCK,
 
   TK_FORCE_EXP_END,
   TK_ENDLINE,
 
   TK_IR,
+  TK_INSTRUCTION,
+  TK_ASSIGNMENT,
 
   TK_CHAR,
   TK_STRING,
@@ -74,6 +74,7 @@ typedef struct{
   FILE* file;
   hash_table_t keyword_table;
   hash_table_t directive_table;
+  hash_table_t instruction_table;
   position_t pos;
   token_t* buffer;
   int buffer_front;
