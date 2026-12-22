@@ -4,10 +4,12 @@
 #include <constructs.h>
 #include <error_handling/error_manager.h>
 #include <hash_table/symbol_table.h>
+#include <pattern_matching/variable_map.h>
 
 typedef struct{
   pattern_trie_t fn_trie;
   pattern_trie_t type_trie;
+  variable_table_t var_table;
   symbol_table_t symbols;
   error_manager_t* errors;
 }context_t;

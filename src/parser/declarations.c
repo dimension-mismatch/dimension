@@ -1,4 +1,5 @@
 #include <parser/declarations.h>
+#include <pattern_matching/variable_map.h>
 
 #include <parser/expression.h>
 #include <parser/pattern.h>
@@ -50,8 +51,7 @@ void parse_var_declaration(tokenizer_t* tkzr, context_t* c){
   }
   t = next_token(tkzr);
   parse_type_identifier(tkzr, c, &var.type);
-
-  pattern_trie_push_variable(&c->fn_trie, &var);
+  variable_table_add_vardec(&c->var_table, var);
 }
 
 void parse_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* result);
@@ -118,6 +118,7 @@ void parse_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* result){
     error(c, t, E_typedec_entry_noname);
   }
   result->name = symbol_table_add(&c->symbols, t->content);
+  variable_table_add_field(&c->var_table, result->name);
   t = next_token(tkzr);
 
   if(t->type != TK_DECL){

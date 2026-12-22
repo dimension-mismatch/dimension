@@ -167,7 +167,8 @@ void parse_pattern_vardec(tokenizer_t* tkzr, context_t* c, pattern_variable_t* r
   parse_pattern_type(tkzr, c, &result->type, &vardec.type);
 
   init_expression_var_read(resolution, c->fn_trie.match_count);
-  pattern_trie_push_variable(&c->fn_trie, &vardec);
+  variable_table_add_vardec(&c->var_table, vardec);
+  //pattern_trie_push_variable(&c->fn_trie, &vardec);
   
   return;
 }

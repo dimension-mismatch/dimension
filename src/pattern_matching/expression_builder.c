@@ -15,9 +15,10 @@
 #include <pattern_matching/pattern_sequence.h>
 #include <pattern_matching/pattern_sequence_collapse.h>
 
+#include <comparison/comparison.h>
+
 #include <stdlib.h>
 
-#include <stdio.h>
 
 
 void build_expression(sequence_t* sequence, pattern_trie_t* fn_trie, expression_t* result, type_identifier_t* return_type, context_t* c){
@@ -64,8 +65,7 @@ void build_type_id(sequence_t* sequence, pattern_trie_t* type_trie, type_identif
   if(sequence->entry_count == 1){
     sequence_entry_t* entry = sequence->entries;
     if(entry->type == SEQ_EXPRESSION){
-      expression_t* exp = entry->exp;
-      if(exp->type == EXP_VALUE_LITERAL && exp->value_literal.type == VAL_UNSIGNED){
+      if(type_identifier_is_raw_unsigned(entry->return_type)){
         result->type = TYPE_ID_RAW_BITS;
         result->size = sequence_entry_take_exp(entry);
         hash_type_identifier(result);

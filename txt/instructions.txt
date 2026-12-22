@@ -7,6 +7,8 @@ i {
   mod: %
   gt: >
   lt: <
+  ge: >=
+  le: <=
   min: min
   max: max
 }
@@ -18,6 +20,8 @@ u {
   mod: u%
   gt: u>
   lt: u<
+  ge: u>=
+  le: u<=
   min: umin
   max: umax
 }
@@ -29,6 +33,8 @@ f {
   mod: f%
   gt: f>
   lt: f<
+  ge: f>=
+  le: f<=
   min: fmin
   max: fmax 
 }
@@ -46,6 +52,7 @@ logical {
   or: ||
   not: !!
   xor: ^^
+  cmp: ==
 }
 
 mem {

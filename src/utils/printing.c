@@ -386,3 +386,27 @@ void print_trie_starting_at_node(pattern_trie_node_t* node, context_t* context){
   print_trie_node(node, 0, &levels, context);
   free(levels);
 }
+
+
+void print_variable_table(variable_table_t* vt, context_t* c){
+  for(int i = 0; i < vt->table.array_size; i++){
+    struct hash_entry* entry = vt->table.array + i;
+    if(entry->hash > 1){
+      printf("%s | -> ", symbol_table_lookup(&c->symbols, entry->int_key));
+
+      variable_lookup_t* l = vt->lookups + entry->value;
+      for(int j = 0; j < l->count; j++){
+        variable_match_t* match = vt->matches + l->match_ids[j];
+        if(match->is_field){
+          printf("Field(%s)", symbol_table_lookup(&c->symbols, match->name));
+        }
+        else{
+          print_variable_declaration(match->vardec, c);
+        }
+        printf(", ");
+      }
+
+      printf("\n");
+    }
+  }
+}

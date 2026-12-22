@@ -42,6 +42,23 @@ bool type_identifier_compare(type_identifier_t* a, type_identifier_t* b){
     return true;
 }
 
+bool type_identifier_is_raw_unsigned(type_identifier_t* t){
+    if(t->dimensions.dimension_count != 0) return false;
+    if(t->type != TYPE_ID_RAW_BITS) return false;
+    if(t->size.type != EXP_VALUE_LITERAL) return false;
+    if(t->size.value_literal.type != VAL_UNSIGNED) return false;
+    return t->size.value_literal.u == 8;
+}
+
+bool pattern_type_is_raw_unsigned(pattern_type_t* t){
+    if(t->dimensions.dimension_count != 0) return false;
+    if(t->type != TYPE_ID_RAW_BITS) return false;
+    if(t->size->is_param)return false;
+    if(t->size->base_value.type != EXP_VALUE_LITERAL) return false;
+    if(t->size->base_value.value_literal.type != VAL_UNSIGNED) return false;
+    return t->size->base_value.value_literal.u == 8;
+}
+
 bool expression_compare(expression_t* a, expression_t* b){
     if(a->hash != b->hash) return false;
 

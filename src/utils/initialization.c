@@ -1,6 +1,8 @@
 #include <utils/initialization.h>
 #include <hash_table/construct_hashing.h>
 #include <tokens/tokenizer.h>
+#include <utils/addition.h>
+#include <builtins.h>
 
 #include <stdlib.h>
 
@@ -119,6 +121,10 @@ void init_type_identifier_vector(type_identifier_t* type, uint16_t arg_c){
   };
 }
 
+void init_type_identifier_to_field(type_identifier_t* t){
+  init_type_identifier_call(t, FIELD_T, 0, 0);
+}
+
 void init_pattern_type_call(pattern_type_t* type, uint16_t type_id, uint8_t arg_c, uint8_t type_arg_c){
   *type = (pattern_type_t){
   .dimensions = {.dimension_count = 0, .dimensions = NULL},
@@ -193,4 +199,12 @@ void patternify_type_id(pattern_type_t* result, type_identifier_t* type){
   }
   result->dimensions = d;
   hash_pattern_type(result);
+}
+
+void init_pattern_identifier(pattern_t* p, int id){
+  p->entries = NULL;
+  p->entry_count = 0;
+  pattern_entry_t* entry = add_pattern_entry(p);
+  entry->type = PATTERN_IDENTIFIER;
+  entry->identifier = id;
 }

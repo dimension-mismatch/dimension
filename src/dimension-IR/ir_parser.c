@@ -92,7 +92,7 @@ void parse_ir(tokenizer_t* tkzr, context_t* c, program_t* result){
     parse_instruction(tkzr, c, push_instruction(result), result);
     t = next_token(tkzr);
   }
-  result->instructions[result->length - 1].dest_register = -2;
+  if(result->length > 0) result->instructions[result->length - 1].dest_register = -2;
   destroy_hash_table(&label_table);
 }
 

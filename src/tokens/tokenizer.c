@@ -129,9 +129,9 @@ void parse_numeric_value(token_t* token){
         }  
       }
       return;
-    case NUM_FLOAT:
+    case NUM_FLOAT: 
     case NUM_SCI_FLOAT:
-      n->float_literal = 2.71828;
+      n->float_literal = atof(s);
       return;
   }
 }
@@ -204,7 +204,7 @@ void print_token(token_t* token){
       printf(GREEN BOLD "%s" RESET_COLOR, instruction_names[token->keyword_id]);
       break;
     default:
-      printf("NONE        ");
+      printf("NONE");
   }
 }
 
@@ -287,7 +287,7 @@ bool valid_numeric_char(token_t* token, char ch){
   }
 
   if(num->type == NUM_DECIMAL_INT || num->type == NUM_FLOAT){
-    if(ch == 'e'){
+    if(ch == 'e' || ch == 'E'){
       num->type = NUM_SCI_FLOAT;
       return true;
     }

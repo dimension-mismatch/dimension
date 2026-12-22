@@ -22,13 +22,10 @@ void init_type_identifier_raw_bits(type_identifier_t* type, uint64_t size);
 
 void init_type_identifier_vector(type_identifier_t* type, uint16_t arg_c);
 
+void init_type_identifier_to_field(type_identifier_t* t);
 
 void init_pattern_type_call(pattern_type_t* type, uint16_t type_id, uint8_t arg_c, uint8_t type_arg_c);
 
 void init_pattern_type_raw_bits(pattern_type_t* type, uint64_t size);
 
-void patternify_expression(pattern_value_t* result, expression_t* exp);
-
-void patternify_dimension_array(pattern_dimension_array_t* result, dimension_array_t* array);
-
-void patternify_type_id(pattern_type_t* result, type_identifier_t* type);
+void init_pattern_identifier(pattern_t* p, int id);

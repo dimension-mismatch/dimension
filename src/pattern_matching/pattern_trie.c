@@ -243,14 +243,6 @@ void pattern_trie_push_type(pattern_trie_t *trie, type_declaration_t *type){
   pattern_trie_push_pattern(trie, &type->match_pattern, &new);
 }
 
-void pattern_trie_push_variable(pattern_trie_t* trie, variable_declaration_t* var){
-  pattern_entry_t entry = {.type = PATTERN_IDENTIFIER, .identifier = var->var_name};
-  pattern_t pattern = {.entries = &entry, .entry_count = 1};
-
-  trie_match_result_t new = {.type = MATCH_VARIABLE, .priority = 0, .vardec = *var, .length = 1, .index = trie->match_count};
-  pattern_trie_push_pattern(trie, &pattern, &new);
-}
-
 void pattern_trie_push_function(pattern_trie_t* trie, function_definition_t* fn){
   trie_match_result_t new = {.type = MATCH_FUNCTION, .priority = fn->priority, .fndec = *fn, .length = fn->match.entry_count, .index = trie->match_count};
   pattern_trie_push_pattern(trie, &fn->match, &new);
@@ -287,9 +279,6 @@ void destroy_trie_match_result(trie_match_result_t* result){
     break;
     case MATCH_TYPE:
       destroy_type_declaration(&result->typedec);
-    break;
-    case MATCH_VARIABLE:
-      destroy_variable_declaration(&result->vardec);
     break;
   }
 }

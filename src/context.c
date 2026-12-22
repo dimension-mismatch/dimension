@@ -3,6 +3,7 @@
 #include <pattern_matching/pattern_trie.h>
 #include <error_handling/error_manager.h>
 #include <utils/printing.h>
+#include <builtins.h>
 
 #include <colors.h>
 
@@ -11,8 +12,10 @@
 void context_init(context_t* context, error_manager_t* errors){
   pattern_trie_init(&context->fn_trie);
   pattern_trie_init(&context->type_trie);
+  variable_table_init(&context->var_table);
   symbol_table_init(&context->symbols);
   symbol_table_add(&context->symbols, "");
+  load_builtins(context);
   context->errors = errors;
 }
 
@@ -36,6 +39,7 @@ void error(context_t* context, token_t* t, int error_id){
 void context_destroy(context_t* c){
   destroy_pattern_trie(&c->fn_trie);
   destroy_pattern_trie(&c->type_trie);
+  variable_table_destroy(&c->var_table);
   symbol_table_destroy(&c->symbols);
 }
 
@@ -45,7 +49,8 @@ void print_context(context_t* c){
   printf(MAGENTA BOLD "\nFunction Trie:\n" RESET_COLOR);
   print_pattern_trie(&c->fn_trie, c);
   printf("\n");
-
+  printf(MAGENTA BOLD "\nVariables:\n" RESET_COLOR);
+  print_variable_table(&c->var_table, c);
   printf(MAGENTA BOLD "\nActive Symbols:\n" RESET_COLOR);
   print_symbol_table(&c->symbols);
 }

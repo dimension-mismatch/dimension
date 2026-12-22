@@ -61,3 +61,12 @@ U+256x	╠	╡	╢	╣	╤	╥	╦	╧	╨	╩	╪	╫	╬	╭	╮
 type [Priority] is oneof (Arithemetic : oneof (Exponent MultDiv AddSub), Comparison, Logic : oneof (And Or ))
 
 priority Comparison
+
+
+
+built in types:
+
+[Field] : a field in a struct
+[T] : a type
+[u] : an unsigned integer
+

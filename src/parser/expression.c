@@ -21,11 +21,13 @@ void parse_line(tokenizer_t* tkzr, context_t* c, expression_t* result){
   if(detect_var_declaration(tkzr)){
     sequence_entry_t* next = push_entry(&seq);
     parse_var_declaration(tkzr, c);
-    int var_id = c->fn_trie.match_count - 1;
+    //int var_id = c->fn_trie.match_count - 1;
     init_sequence_expression_entry(next);
-    init_expression_var_read(next->exp, var_id);
-    variable_declaration_t* var = variable_lookup(c, var_id);
-    copy_type_identifier(next->return_type, &var->type);
+    init_expression_unsigned(next->exp, 100);
+    init_type_identifier_raw_bits(next->return_type, 8);
+    // init_expression_var_read(next->exp, var_id);
+    // variable_declaration_t* var = variable_lookup(c, var_id);
+    // copy_type_identifier(next->return_type, &var->type);
     next_token(tkzr);
   }
 

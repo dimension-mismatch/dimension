@@ -1,8 +1,4 @@
-type [i32] is [4];
+type [i] is (a: [4], y: [5]);
 
-fn (a :: [i32]) + (b :: [i32]) makes [i32] does {~
-  u = f+ a b
-  i = >> u 3
-  + i 5
-~};
-#info
+a :: [8];
+#context

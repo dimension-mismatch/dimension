@@ -68,6 +68,8 @@ void pattern_trie_push_function(pattern_trie_t* trie, function_definition_t* fn)
 
 void pattern_trie_push_variable(pattern_trie_t* trie, variable_declaration_t* var);
 
+void pattern_trie_push_field(pattern_trie_t* trie, int field_name);
+
 pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, int identifier);
 
 pattern_trie_node_t* pattern_trie_node_match_type_identifier(pattern_trie_node_t* node, type_identifier_t* typeid);

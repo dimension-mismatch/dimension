@@ -23,3 +23,5 @@ void print_function_definition(function_definition_t* fn_def, context_t* context
 void print_trie_match_result(trie_match_result_t* result, context_t* context);
 void print_pattern_trie(pattern_trie_t* record, context_t* context);
 void print_trie_starting_at_node(pattern_trie_node_t *node, context_t* context);
+
+void print_variable_table(variable_table_t* vt, context_t* c);
