@@ -102,8 +102,8 @@ void init_type_identifier_call(type_identifier_t* type, uint16_t type_id, uint8_
     .type_id = type_id,
     .exp_count = arg_c,
     .type_count = type_arg_c,
-    .exp_args = malloc(arg_c * sizeof(expression_t)),
-    .type_args = malloc(type_arg_c * sizeof(type_identifier_t))};
+    .exp_args = arg_c == 0? NULL : malloc(arg_c * sizeof(expression_t)),
+    .type_args = type_arg_c == 0? NULL :  malloc(type_arg_c * sizeof(type_identifier_t))};
 }
 
 
@@ -121,7 +121,7 @@ void init_type_identifier_vector(type_identifier_t* type, uint16_t arg_c){
     .dimensions = {.dimension_count = 0, .dimensions = NULL},
     .type = TYPE_ID_VECTOR,
     .component_count = arg_c,
-    .components = malloc(arg_c * sizeof(type_identifier_t))
+    .components = arg_c == 0? NULL : malloc(arg_c * sizeof(type_identifier_t))
   };
 }
 
@@ -137,8 +137,8 @@ void init_pattern_type_call(pattern_type_t* type, uint16_t type_id, uint8_t arg_
   .type_id = type_id,
   .exp_count = arg_c,
   .type_count = type_arg_c,
-  .exp_args = malloc(arg_c * sizeof(pattern_value_t)),
-  .type_args = malloc(type_arg_c * sizeof(pattern_type_t))};
+  .exp_args = arg_c == 0? NULL : malloc(arg_c * sizeof(pattern_value_t)),
+  .type_args = type_arg_c == 0? NULL : malloc(type_arg_c * sizeof(pattern_type_t))};
 }
 
 
