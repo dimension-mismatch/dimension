@@ -11,9 +11,11 @@
 
 #include <hash_table/construct_hashing.h>
 
+#include <comparison/comparison.h>
 
 
-void construct_fn_call(sequence_t* seq, function_definition_t* fn, int fn_id, int entry_index){
+
+void construct_fn_call(sequence_t* seq, function_definition_t* fn, int fn_id, int entry_index, variable_table_t* vt){
   expression_t* new = malloc(sizeof(expression_t));
   type_identifier_t* return_type = malloc(sizeof(type_identifier_t));
   init_expression_fn_call(new, fn_id, fn->match.exp_count, fn->match.type_count);
@@ -23,6 +25,7 @@ void construct_fn_call(sequence_t* seq, function_definition_t* fn, int fn_id, in
   int arg_c = 0, type_arg_c = 0;
   for(int j = 0; j < fn->match.entry_count; j++){
     sequence_entry_t* entry = seq->entries + i;
+    pattern_entry_t* pentry = fn->match.entries + j;
     switch(entry->type){
       case SEQ_EXPRESSION:
         new->function_call.exp_args[arg_c++] = *entry->exp;
@@ -34,6 +37,24 @@ void construct_fn_call(sequence_t* seq, function_definition_t* fn, int fn_id, in
         new->function_call.type_args[type_arg_c++] = *entry->type_id;
         free(entry->type_id);
         break;
+      case SEQ_IDENTIFIER: {
+        if(pentry->type != PATTERN_VARIABLE) break;
+        variable_lookup_t* l = variable_table_lookup(vt, entry->identifier);
+        if(!l) break; //Shouldn't ever happen
+        if(pattern_type_is_field(&pentry->variable.type)){
+          if(l->active_field_count > 0){
+            expression_t* field = new->function_call.exp_args + arg_c++;
+            init_expression_field(field, entry->identifier);
+            break;
+          }
+        }
+        if(l->is_active_var){
+          expression_t* var_read = new->function_call.exp_args + arg_c++;
+          init_expression_var_read(var_read, l->active_var_id);
+          break;
+        }
+        break;
+      }
       default:
         break;
     }
@@ -83,21 +104,21 @@ void construct_variable_read(sequence_t* seq, variable_declaration_t* var, int v
   seq->entries[entry_index] = (sequence_entry_t){.type = SEQ_EXPRESSION, .exp = new, .return_type = return_type};
 }
 
-void construct_match(sequence_t* seq, trie_match_result_t* match, int entry_index){
+void construct_match(sequence_t* seq, trie_match_result_t* match, int entry_index, variable_table_t* vt){
   switch(match->type){
     case MATCH_FUNCTION:
-      construct_fn_call(seq, &match->fndec, match->index, entry_index);
+      construct_fn_call(seq, &match->fndec, match->index, entry_index, vt);
       break;
     case MATCH_TYPE:
       construct_type_call(seq, &match->typedec, match->index, entry_index);
       break;
-    case MATCH_VARIABLE:
-      construct_variable_read(seq, &match->vardec, match->index, entry_index);
-      break;
+    // case MATCH_VARIABLE:
+    //   construct_variable_read(seq, &match->vardec, match->index, entry_index);
+    //   break;
   }
 }
 
-bool sequence_reduction_pass(pattern_trie_t* trie, sequence_t* seq){
+bool sequence_reduction_pass(pattern_trie_t* trie, sequence_t* seq, variable_table_t* vt){
   pattern_trie_node_t* match_progress[seq->entry_count];
   int matches[seq->entry_count];
   int positions[seq->entry_count];
@@ -121,7 +142,7 @@ bool sequence_reduction_pass(pattern_trie_t* trie, sequence_t* seq){
           next = pattern_trie_node_match_expression(node, entry->return_type, entry->exp->const_lvl);
           break;
         case SEQ_IDENTIFIER:
-          next = pattern_trie_node_match_identifier(node, entry->identifier);
+          next = pattern_trie_node_match_identifier(node, entry->identifier, vt);
           break;
         case SEQ_TYPE_ID:
           next = pattern_trie_node_match_type_identifier(node, entry->type_id);
@@ -175,15 +196,15 @@ bool sequence_reduction_pass(pattern_trie_t* trie, sequence_t* seq){
   //   for(int x = 0; x < match->length; x++) printf("[%c]", positions[i] == start_pos ? 'X' : '_');
   //   printf("\n");
   // }
-  construct_match(seq, best, index);
+  construct_match(seq, best, index, vt);
   return true;
 }
 
-void collapse_sequence(pattern_trie_t* trie, sequence_t* seq, context_t* c){
+void collapse_sequence(pattern_trie_t* trie, sequence_t* seq, variable_table_t* vt){
   // printf("sequence: ");
   // print_sequence(seq, c);
   // printf("\n");
-  while(sequence_reduction_pass(trie, seq)){
+  while(sequence_reduction_pass(trie, seq, vt)){
     // printf("sequence: ");
     // print_sequence(seq, c);
     // printf("\n");

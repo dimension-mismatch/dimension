@@ -107,6 +107,9 @@ void print_expression(expression_t* exp, context_t* context){
       printf(GREEN "%s" RESET_COLOR, symbol_table_lookup(&context->symbols, name));
       break;
     } 
+    case EXP_FIELD:
+      printf(MAGENTA "%s" RESET_COLOR, symbol_table_lookup(&context->symbols, exp->read_var_id));
+      break;
   }
 }
 
@@ -310,10 +313,10 @@ void print_trie_match_result(trie_match_result_t* result, context_t* context){
       printf(GREEN "TYPE: " RESET_COLOR);
       print_type_declaration(&result->typedec, context);
       break;
-    case MATCH_VARIABLE:
-      printf(GREEN "VARIABLE: " RESET_COLOR);
-      print_variable_declaration(&result->vardec, context);
-      break;
+    // case MATCH_VARIABLE:
+    //   printf(GREEN "VARIABLE: " RESET_COLOR);
+    //   print_variable_declaration(&result->vardec, context);
+    //   break;
   }
 }
 void print_single_trie_node(pattern_trie_node_t* node, context_t* context){
@@ -395,16 +398,16 @@ void print_variable_table(variable_table_t* vt, context_t* c){
       printf("%s | -> ", symbol_table_lookup(&c->symbols, entry->int_key));
 
       variable_lookup_t* l = vt->lookups + entry->value;
-      for(int j = 0; j < l->count; j++){
-        variable_match_t* match = vt->matches + l->match_ids[j];
-        if(match->is_field){
-          printf("Field(%s)", symbol_table_lookup(&c->symbols, match->name));
+      if(l->active_field_count > 0){
+        printf("Field(%s) ", symbol_table_lookup(&c->symbols, entry->int_key));
+        if(l->is_active_var){
+          printf("& ");
         }
-        else{
-          print_variable_declaration(match->vardec, c);
-        }
-        printf(", ");
       }
+      if(l->is_active_var){
+        print_variable_declaration(vt->matches[l->active_var_id].vardec, c);
+      }
+
 
       printf("\n");
     }

@@ -83,10 +83,10 @@ void compute_size(type_declaration_t *typedec, context_t* c){
   hash_table_t var_table;
   init_hash_table(&var_table);
 
-  for(int i = pattern_trie_current_scope(&c->fn_trie); i < c->fn_trie.match_count; i++){
-    if(c->fn_trie.matches[i].type == MATCH_VARIABLE){
-      hash_int_value(&var_table, i, add_register(p).data);
-
+  for(int i = variable_table_current_scope(&c->var_table); i < c->var_table.match_count; i++){
+    if(!c->var_table.matches[i].is_field){
+      int name = c->var_table.matches[i].vardec->var_name;
+      add_named_register(p, name);
     }
   }
   p->argument_count = p->reg_count;

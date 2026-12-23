@@ -22,6 +22,7 @@ void destroy_expression(expression_t* exp){
       DESTROY_ARRAY(exp, vector.component_count, vector.components, expression)
       break;
     case EXP_READ_VAR:
+    case EXP_FIELD:
       break;
   }
 }

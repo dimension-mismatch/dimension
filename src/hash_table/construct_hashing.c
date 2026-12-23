@@ -16,6 +16,7 @@ void hash_expression(expression_t* exp){
             }
             break;
         case EXP_READ_VAR:
+        case EXP_FIELD:
             hash_push_int(hash, exp->read_var_id);
             break;
         case EXP_VALUE_LITERAL:

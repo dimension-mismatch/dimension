@@ -16,6 +16,8 @@ void init_expression_fn_call(expression_t* exp, uint16_t fn_id, uint8_t arg_c, u
 
 void init_expression_vector(expression_t* exp, uint16_t arg_c);
 
+void init_expression_field(expression_t* exp, int field);
+
 void init_type_identifier_call(type_identifier_t* type, uint16_t type_id, uint8_t arg_c, uint8_t type_arg_c);
 
 void init_type_identifier_raw_bits(type_identifier_t* type, uint64_t size);

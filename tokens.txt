@@ -1,4 +1,20 @@
-type [i] is (a: [4], y: [5]);
+
+type [j] is (a: [6]);
 
 a :: [8];
+
+fn -(q :: [8]) makes [8] does {
+
+};
+
+fn (v :: [j])@(f :: [Field]) makes [8] does {
+
+};
+#info
+
+q :: [j];
+
+q@a;
+
+#info
 #context

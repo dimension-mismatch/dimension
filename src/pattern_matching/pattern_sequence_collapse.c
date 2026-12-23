@@ -98,14 +98,10 @@ void p_construct_type_call(p_sequence_t* seq, type_declaration_t* type, int type
 
 void p_construct_match(p_sequence_t* seq, trie_match_result_t* match, int entry_index){
   switch(match->type){
-    case MATCH_FUNCTION:
-      //construct_fn_call(seq, &match->fndec, match->index, entry_index);
-      break;
     case MATCH_TYPE:
       p_construct_type_call(seq, &match->typedec, match->index, entry_index);
       break;
-    case MATCH_VARIABLE:
-      //construct_variable_read(seq, &match->vardec, match->index, entry_index);
+    default:
       break;
   }
 }
@@ -134,7 +130,7 @@ bool p_sequence_reduction_pass(pattern_trie_t* trie,p_sequence_t* seq){
           next = pattern_trie_node_match_expression(node, entry->return_type, CL_SUPERCONST);
           break;
         case PSEQ_IDENTIFIER:
-          next = pattern_trie_node_match_identifier(node, entry->identifier);
+          next = pattern_trie_node_match_identifier(node, entry->identifier, NULL);
           break;
         case PSEQ_PARAMETER:
           next = pattern_trie_node_match_pattern_variable(node, entry->var_type);

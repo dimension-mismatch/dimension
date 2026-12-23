@@ -9,6 +9,7 @@
 
 #include <utils/destruction.h>
 #include <utils/duplication.h>
+#include <utils/initialization.h>
 
 
 #include <stdio.h>
@@ -54,10 +55,26 @@ pattern_trie_node_t* lookup_node(pattern_trie_node_t* node, type_lookup_t* looku
   return node->children[lookup->match_ids[i]];
 }
 
-pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, int identifier){
+pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, int identifier, variable_table_t* vt){
   uint64_t* child_index = get_value_from_int(&node->next_identifiers, identifier);
-  if(!child_index) return NULL;
-  return node->children[*child_index];
+  if(child_index) return node->children[*child_index];
+  if(!vt) return NULL;
+  variable_lookup_t* var = variable_table_lookup(vt, identifier);
+  if(!var) return NULL;
+  if(var->is_active_var){
+    variable_declaration_t* vardec = vt->matches[var->active_var_id].vardec;
+    pattern_trie_node_t* var_match = pattern_trie_node_match_expression(node, &vardec->type, vardec->constant_lvl);
+    if(var_match) return var_match;
+  } 
+  if(var->active_field_count > 0){
+    type_identifier_t field;
+    init_type_identifier_to_field(&field);
+    pattern_trie_node_t* field_match = pattern_trie_node_match_expression(node, &field, CL_SUPERCONST);
+    
+    destroy_type_identifier(&field); //not needed bc field type doesn't allocate anything
+    if(field_match) return field_match;
+  }
+  return NULL;
 }
 
 pattern_trie_node_t* pattern_trie_node_match_type_identifier(pattern_trie_node_t* node, type_identifier_t* typeid){
@@ -136,7 +153,7 @@ pattern_trie_node_t* pattern_trie_node_match_pattern_value(pattern_trie_node_t* 
 pattern_trie_node_t* pattern_trie_node_find_next(pattern_trie_node_t* node, pattern_entry_t* entry){
   switch(entry->type){
     case PATTERN_IDENTIFIER:
-      return pattern_trie_node_match_identifier(node, entry->identifier);
+      return pattern_trie_node_match_identifier(node, entry->identifier, NULL);
     case PATTERN_VARIABLE:
       return pattern_trie_node_match_pattern_variable(node, &entry->variable.type);
     case PATTERN_TYPE: 

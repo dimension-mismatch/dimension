@@ -17,6 +17,7 @@ void copy_expression(expression_t *new, expression_t *exp){
       COPY_ARRAY(new, exp, function_call.type_count, function_call.type_args, type_identifier)
       break;
     case EXP_READ_VAR:
+    case EXP_FIELD:
       new->read_var_id = exp->read_var_id;
       break;
     case EXP_VALUE_LITERAL:

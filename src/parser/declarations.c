@@ -118,7 +118,6 @@ void parse_type_entry(tokenizer_t* tkzr, context_t* c, type_entry_t* result){
     error(c, t, E_typedec_entry_noname);
   }
   result->name = symbol_table_add(&c->symbols, t->content);
-  variable_table_add_field(&c->var_table, result->name);
   t = next_token(tkzr);
 
   if(t->type != TK_DECL){
@@ -136,7 +135,7 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
   if(!detect_type_declaration(tkzr)){
     return;
   }
-  context_scope_in(c);
+  variable_table_scope_in(&c->var_table);
   token_t* t = next_token(tkzr);
 
   if(t->type != TK_TYPE || !t->is_open){
@@ -159,9 +158,9 @@ void parse_type_declaration(tokenizer_t* tkzr, context_t* c){
   parse_type_of_type_entry(tkzr, c, &dec.entry);
 
   compute_size(&dec, c);
-  context_scope_out(c);
+  variable_table_scope_out(&c->var_table);
   
-  pattern_trie_push_type(&c->type_trie, &dec);
+  context_push_type(c, &dec);
   
   next_newline(tkzr);
 }
@@ -173,8 +172,8 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
   
   function_definition_t dec;
   token_t* t = next_token(tkzr);
- 
-  context_scope_in(c);
+  
+  variable_table_scope_in(&c->var_table);
 
 
   parse_pattern(tkzr, c, TK_KEYWORD, &dec.match);
@@ -267,7 +266,7 @@ void parse_fn_declaration(tokenizer_t* tkzr, context_t* c){
     t = next_token(tkzr);
   }
 
-  context_scope_out(c);
+  variable_table_scope_out(&c->var_table);
   if(!has_does){
     destroy_function_definition(&dec);
     

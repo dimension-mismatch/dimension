@@ -22,7 +22,7 @@
 
 
 void build_expression(sequence_t* sequence, pattern_trie_t* fn_trie, expression_t* result, type_identifier_t* return_type, context_t* c){
-  collapse_sequence(fn_trie, sequence, c);
+  collapse_sequence(fn_trie, sequence, &c->var_table);
   int n = sequence->entry_count;
   sequence_entry_t* entry = sequence->entries;
 
@@ -74,7 +74,7 @@ void build_type_id(sequence_t* sequence, pattern_trie_t* type_trie, type_identif
     }
   }
 
-  collapse_sequence(type_trie, sequence, c);
+  collapse_sequence(type_trie, sequence, NULL);
 
   if(sequence->entry_count == 1){
     sequence_entry_t* entry = sequence->entries;

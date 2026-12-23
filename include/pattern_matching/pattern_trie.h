@@ -3,12 +3,12 @@
 #include <hash_table/hash_table.h>
 
 #include <constructs.h>
+#include <pattern_matching/variable_map.h>
 
 
 typedef enum{
   MATCH_TYPE,
   MATCH_FUNCTION,
-  MATCH_VARIABLE
 }trie_match_type_t;
 
 
@@ -66,11 +66,7 @@ void pattern_trie_push_type(pattern_trie_t* trie,  type_declaration_t* type);
 
 void pattern_trie_push_function(pattern_trie_t* trie, function_definition_t* fn);
 
-void pattern_trie_push_variable(pattern_trie_t* trie, variable_declaration_t* var);
-
-void pattern_trie_push_field(pattern_trie_t* trie, int field_name);
-
-pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, int identifier);
+pattern_trie_node_t* pattern_trie_node_match_identifier(pattern_trie_node_t* node, int identifier, variable_table_t* vt);
 
 pattern_trie_node_t* pattern_trie_node_match_type_identifier(pattern_trie_node_t* node, type_identifier_t* typeid);
 

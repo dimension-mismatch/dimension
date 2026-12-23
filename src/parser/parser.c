@@ -51,6 +51,7 @@ void read_until(tokenizer_t* tkzr, context_t* c, block_t* result, token_type_t e
   token_t* t = current_token(tkzr);
   context_scope_in(c);
   symbol_table_scope_in(&c->symbols);
+  variable_table_scope_in(&c->var_table);
   enum parse_type last;
 
   while(t->type != TK_NONE && t->type != end_type){
@@ -89,6 +90,7 @@ void read_until(tokenizer_t* tkzr, context_t* c, block_t* result, token_type_t e
   }
   context_scope_out(c);
   symbol_table_scope_out(&c->symbols);
+  variable_table_scope_out(&c->var_table);
 }
 
 void parse_file(tokenizer_t* tkzr, context_t* c, block_t* result){

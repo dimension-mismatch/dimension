@@ -27,6 +27,9 @@ ir_value_t compile_expression(expression_t* expr, program_t* program, context_t*
       if(!val) return literal_ir_value(0);
       return register_ir_value(*val);
     }
+    case EXP_FIELD:
+      //TODO: how do we compile field accesses
+      return literal_ir_value(0);
     case EXP_FUNCTION_CALL: {
       trie_match_result_t match = c->fn_trie.matches[expr->function_call.fn_id];
 
@@ -54,16 +57,7 @@ program_t compile_program(block_t ast, context_t* c){
   int_hash_table_t var_table;
   init_hash_table(&var_table);
 
-  for(int i = pattern_trie_current_scope(&c->fn_trie); i < c->fn_trie.match_count; i++){
-    trie_match_result_t match = c->fn_trie.matches[i];
-    if(match.type == MATCH_VARIABLE){
-      //if(fn_trie->matches[i].vardec.constant_lvl != 3){ //superconsts are not compiled as regular variables
-      hash_int_value(&var_table, match.index, add_register(&out).data);  
-        
-      //}
-    }
-
-  }
+  //TODO: add registers for variables
 
   for(int i = 0; i < ast.line_count; i++){
     compile_expression(ast.lines + i, &out, c, &var_table);

@@ -79,9 +79,9 @@ void parse_ir(tokenizer_t* tkzr, context_t* c, program_t* result){
   init_hash_table(&label_table);
   program_init(result);
 
-  for(int i = pattern_trie_current_scope(&c->fn_trie); i < c->fn_trie.match_count; i++){
-    if(c->fn_trie.matches[i].type == MATCH_VARIABLE){
-      int name = c->fn_trie.matches[i].vardec.var_name;
+  for(int i = variable_table_current_scope(&c->var_table); i < c->var_table.match_count; i++){
+    if(!c->var_table.matches[i].is_field){
+      int name = c->var_table.matches[i].vardec->var_name;
       add_named_register(result, name);
     }
   }

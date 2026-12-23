@@ -55,6 +55,21 @@ void print_context(context_t* c){
   print_symbol_table(&c->symbols);
 }
 
+void context_push_type_entry(context_t* c, type_entry_t* entry){
+  if(entry->name != 0) variable_table_add_field(&c->var_table, entry->name);
+  if(entry->is_vector){
+    for(int i = 0; i < entry->subvector.component_count; i++){
+      context_push_type_entry(c, entry->subvector.components + i);
+    }
+  }
+
+}
+
+void context_push_type(context_t* c, type_declaration_t* type){
+  pattern_trie_push_type(&c->type_trie, type);
+  context_push_type_entry(c, &type->entry);
+}
+
 type_declaration_t* type_lookup(context_t* context, int type_id){
   if(type_id >= context->type_trie.match_count) return NULL;
   trie_match_result_t* match = context->type_trie.matches + type_id;
@@ -62,9 +77,10 @@ type_declaration_t* type_lookup(context_t* context, int type_id){
 }
 
 variable_declaration_t* variable_lookup(context_t* context, int var_id){
-  if(var_id >= context->fn_trie.match_count) return NULL;
-  trie_match_result_t* match = context->fn_trie.matches + var_id;
-  return &match->vardec;
+  if(var_id >= context->var_table.match_count) return NULL;
+  variable_match_t* match = context->var_table.matches + var_id;
+  if(match->is_field) return NULL;
+  return match->vardec;
 }
 
 function_definition_t* function_lookup(context_t* context, int fn_id){

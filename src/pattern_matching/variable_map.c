@@ -47,6 +47,8 @@ variable_lookup_t* vt_find_lookup(variable_table_t* vt, int name){
   variable_lookup_t* ret = vt->lookups + c;
   ret->count = 0;
   ret->match_ids = NULL;
+  ret->is_active_var = false;
+  ret->active_field_count = 0;
   return ret;
 }
 
@@ -64,6 +66,8 @@ variable_match_t* vt_add_match(variable_table_t* vt){
 
 void variable_table_add_vardec(variable_table_t* vt, variable_declaration_t vardec){
   variable_lookup_t* l = vt_find_lookup(vt, vardec.var_name);
+  l->is_active_var = true;
+  l->active_var_id = vt->match_count;
   vt_add_lookup_entry(l, vt->match_count);
   variable_match_t* dst = vt_add_match(vt);
   *dst = (variable_match_t){.is_field = false, .vardec = malloc(sizeof(variable_declaration_t))};
@@ -75,9 +79,10 @@ void variable_table_add_field(variable_table_t* vt, int field_name){
   vt_add_lookup_entry(l, vt->match_count);
   variable_match_t* dst = vt_add_match(vt);
   *dst = (variable_match_t){.is_field = true, .name = field_name};
+  l->active_field_count++;
 }
 
-int current_scope(variable_table_t* vt){
+int variable_table_current_scope(variable_table_t* vt){
   return vt->scopes[vt->scope_depth - 1];
 }
 
@@ -87,8 +92,9 @@ void variable_table_scope_in(variable_table_t* vt){
   vt->scopes[c] = vt->match_count;
 }
 
+
 void variable_table_scope_out(variable_table_t* vt){
-  int c = current_scope(vt);
+  int c = variable_table_current_scope(vt);
   for(int i = vt->match_count - 1; i >= c; i--){
     variable_match_t* match = vt->matches + i;
     int name = match->is_field ? match->name : match->vardec->var_name;
@@ -103,8 +109,42 @@ void variable_table_scope_out(variable_table_t* vt){
       int lc2 = vt->table.key_count;
       vt->lookups = realloc(vt->lookups, lc2 * sizeof(variable_lookup_t));
     }
+    else{
+      if(match->is_field){
+        l->active_field_count--;
+      }
+      else{
+        l->is_active_var = false;
+        for(int i = l->count - 1; i >= 0; i--){
+          if(!vt->matches[l->match_ids[i]].is_field){
+            l->is_active_var = true;
+            l->active_var_id = l->match_ids[i];
+            break;
+          }
+        }
+      }
+    }
     variable_match_destroy(match);
   }
   vt->matches = realloc(vt->matches, c * sizeof(variable_match_t));
+  vt->match_count = c;
+  vt->scope_depth--;
+  vt->scopes = realloc(vt->scopes, vt->scope_depth * sizeof(int));
+}
+variable_lookup_t* variable_table_lookup(variable_table_t* vt, int name){
+  uint64_t* lid = get_value_from_int(&vt->table, name);
+  if(!lid) return NULL;
+  return vt->lookups + *lid;
+}
+variable_declaration_t* variable_table_lookup_variable(variable_table_t*vt, int name){
+  variable_lookup_t* l = variable_table_lookup(vt, name);
+  if(!l) return NULL;
+  if(!l->is_active_var) return NULL;
+  return vt->matches[l->active_var_id].vardec;
 }
 
+bool variable_table_lookup_field(variable_table_t* vt, int name){
+  variable_lookup_t* l = variable_table_lookup(vt, name);
+  if(!l) return false;
+  return l->active_field_count > 0;
+}

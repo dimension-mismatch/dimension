@@ -15,6 +15,7 @@ typedef enum expression_type{
   EXP_VALUE_LITERAL,
   EXP_VECTOR,
   EXP_READ_VAR,
+  EXP_FIELD,
 }expression_type_t;
 
 typedef enum value_type{

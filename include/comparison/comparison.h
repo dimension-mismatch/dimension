@@ -15,3 +15,6 @@ bool pattern_variable_compare(pattern_variable_t* a, pattern_variable_t* b);
 bool type_identifier_is_raw_unsigned(type_identifier_t* t);
 
 bool pattern_type_is_raw_unsigned(pattern_type_t* t);
+
+bool type_identifier_is_field(type_identifier_t* t);
+bool pattern_type_is_field(pattern_type_t* t);

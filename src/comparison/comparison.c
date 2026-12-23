@@ -2,6 +2,7 @@
 #include <comparison/comparison.h>
 
 #include <string.h>
+#include <builtins.h>
 
 bool dimension_array_compare(dimension_array_t* a, dimension_array_t* b){
     if(a->dimension_count != b->dimension_count) return false;
@@ -59,6 +60,17 @@ bool pattern_type_is_raw_unsigned(pattern_type_t* t){
     return t->size->base_value.value_literal.u == 8;
 }
 
+bool type_identifier_is_field(type_identifier_t* t){
+    if(t->dimensions.dimension_count != 0) return false;
+    if(t->type != TYPE_ID_CALL) return false;
+    return t->type_id == FIELD_T;
+}
+bool pattern_type_is_field(pattern_type_t* t){
+    if(t->dimensions.dimension_count != 0) return false;
+    if(t->type != TYPE_ID_CALL) return false;
+    return t->type_id == FIELD_T;
+}
+
 bool expression_compare(expression_t* a, expression_t* b){
     if(a->hash != b->hash) return false;
 
@@ -78,6 +90,7 @@ bool expression_compare(expression_t* a, expression_t* b){
             return true;
         }
         case EXP_READ_VAR:
+        case EXP_FIELD:
             return a->read_var_id == b->read_var_id;
         case EXP_VALUE_LITERAL:
             if(a->value_literal.type != b->value_literal.type) return false;

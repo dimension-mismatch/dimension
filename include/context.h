@@ -26,6 +26,8 @@ void print_context(context_t* c);
 
 void error(context_t* context, token_t* t, int error_id);
 
+void context_push_type(context_t* c, type_declaration_t* type);
+
 type_declaration_t* type_lookup(context_t* context, int type_id);
 
 variable_declaration_t* variable_lookup(context_t* context, int var_id);

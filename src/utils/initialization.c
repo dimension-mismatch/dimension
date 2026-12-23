@@ -81,6 +81,10 @@ void init_expression_fn_call(expression_t* exp, uint16_t fn_id, uint8_t arg_c, u
     .type_args = malloc(arg_c * sizeof(type_identifier_t))}};
 }
 
+void init_expression_field(expression_t* exp, int field){
+  *exp = (expression_t){.type = EXP_FIELD, .read_var_id = field};
+}
+
 //Will need to be hashed once components are filled in
 void init_expression_vector(expression_t* exp, uint16_t component_c){
   *exp = (expression_t){.type = EXP_VECTOR,
