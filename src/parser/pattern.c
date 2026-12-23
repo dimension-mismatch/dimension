@@ -7,7 +7,7 @@
 #include <utils/addition.h>
 #include <utils/destruction.h>
 #include <utils/duplication.h>
-
+#include <comparison/comparison.h>
 
 #include <pattern_matching/pattern_sequence.h>
 #include <pattern_matching/expression_builder.h>
@@ -119,9 +119,24 @@ void parse_pattern_type_body(tokenizer_t* tkzr, context_t* c, pattern_type_t* re
     error(c, t, E_pattern_type_no_start);
     return;
   }
-  result->type = TYPE_ID_CALL;
-  result->is_param = false;
   t = next_token(tkzr);
+  if(detect_var_declaration(tkzr)){
+    result->type = TYPE_ID_PARAM;
+    resolution->type = TYPE_ID_PARAM;
+    result->is_param = true;
+    parse_var_declaration(tkzr, c);
+    int var_id = c->var_table.match_count - 1;
+    type_identifier_t* var_type = &variable_lookup(c, var_id)->type;
+    if(!type_identifier_is_type(var_type)){
+      error(c, t, E_pattern_type_wrong_param_type);
+    }
+    t = next_token(tkzr);
+    if(t->type != TK_TYPE && !t->is_open){
+      error(c, t, E_pattern_type_wrong_param_type);
+    }
+    resolution->read_var_id = var_id;
+    return;
+  }
   p_sequence_t seq;
   construct_pattern_sequence(tkzr, c, &seq, TK_TYPE);
   build_pattern_type(&seq, &c->type_trie, result, resolution, c); 

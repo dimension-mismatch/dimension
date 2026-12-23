@@ -18,3 +18,7 @@ bool pattern_type_is_raw_unsigned(pattern_type_t* t);
 
 bool type_identifier_is_field(type_identifier_t* t);
 bool pattern_type_is_field(pattern_type_t* t);
+
+bool type_identifier_is_type(type_identifier_t* t);
+
+bool pattern_type_is_type(pattern_type_t* t);

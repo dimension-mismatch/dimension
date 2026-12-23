@@ -57,6 +57,10 @@ expr {
 pattern {
   type {
     no_start: in Type Identifier |@ Expected a type label in [square brackets], but found "#T"~
+
+    wrong_param_type: in Parameterized Type |@ Parameterized type variable must have type "[T]"~
+
+    no_param_close: in Parameterized Type |@ Expected closing bracket "]"~
   }
   empty : Empty Pattern |@ Pattern must contain at least one entry: either an identifier, parameter, or type label~
 

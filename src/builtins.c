@@ -21,5 +21,6 @@ void add_basic_type(context_t* c, char* name){
 
 void load_builtins(context_t* c){
   add_basic_type(c, "Field");
+  add_basic_type(c, "T");
 }
 

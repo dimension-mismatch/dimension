@@ -44,6 +44,8 @@ void destroy_type_identifier(type_identifier_t* type){
     case TYPE_ID_VECTOR:
       DESTROY_ARRAY(type, component_count, components, type_identifier)
       break;
+    case TYPE_ID_PARAM:
+      break;
   }
 }
 void destroy_type_entry(type_entry_t* entry){
@@ -82,11 +84,8 @@ void destroy_pattern_type(pattern_type_t* ptype){
   if(!ptype) return;
   destroy_pattern_dimension_array(&ptype->dimensions);
 
-  if(ptype->is_param){
-    
-  }
-  else{
-    switch(ptype->type){
+
+  switch(ptype->type){
     case TYPE_ID_CALL:
       DESTROY_ARRAY(ptype, exp_count, exp_args, pattern_value)
       DESTROY_ARRAY(ptype, type_count, type_args, pattern_type)
@@ -98,8 +97,10 @@ void destroy_pattern_type(pattern_type_t* ptype){
     case TYPE_ID_VECTOR:
       DESTROY_ARRAY(ptype, component_count, components, pattern_type)
       break;
+    case TYPE_ID_PARAM:
+      break;
   }
-  }
+  
 }
 void destroy_pattern_variable(pattern_variable_t* pvar){
   if(!pvar) return;

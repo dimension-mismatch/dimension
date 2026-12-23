@@ -71,7 +71,10 @@ void hash_type_identifier(type_identifier_t* type){
             for(int i = 0; i < type->component_count; i++){
                 hash_push_int(hash, type->components[i].hash);
             }
-        
+            break;
+        case TYPE_ID_PARAM:
+            hash_push_int(hash, type->read_var_id);
+            break;
     }
 }
 
@@ -117,6 +120,10 @@ void hash_pattern_type(pattern_type_t* type){
             for(int i = 0; i < type->component_count; i++){
                 hash_push_int(hash, type->components[i].hash);
             }
+            break;
+        case TYPE_ID_PARAM:
+            if(!type->is_param) hash_push_int(hash, type->read_var_id);
+        
     }
 }
 
@@ -133,6 +140,8 @@ hash_t type_unique_ish_id(type_identifier_t* type){
             }
             return r;
         }
+        case TYPE_ID_PARAM:
+            return hash_int(-2);
     }
 }
 
@@ -149,5 +158,7 @@ hash_t pattern_type_unique_ish_id(pattern_type_t* type){
             }
             return r;
         }
+        case TYPE_ID_PARAM:
+            return hash_int(-2);
     }
 }

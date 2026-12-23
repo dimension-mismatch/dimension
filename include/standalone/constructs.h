@@ -75,7 +75,8 @@ typedef struct dimension_array{
 typedef enum{
   TYPE_ID_RAW_BITS,
   TYPE_ID_VECTOR,
-  TYPE_ID_CALL
+  TYPE_ID_CALL,
+  TYPE_ID_PARAM
 }type_id_type;
 
 typedef struct type_identifier{
@@ -95,6 +96,7 @@ typedef struct type_identifier{
       int component_count;
       struct type_identifier* components;
     }; //vector type
+    int read_var_id; //parameterized with a variable
   };
 }type_identifier_t;
 
@@ -113,7 +115,6 @@ typedef struct pattern_dimension_array{
 
 typedef struct pattern_type{
   hash_t hash;
-  bool is_param;
   type_id_type type;
   union{
     struct pattern_value* size; //Raw bits
@@ -128,6 +129,10 @@ typedef struct pattern_type{
       int component_count;
       struct pattern_type* components;
     }; //vector type
+    struct{
+      bool is_param;
+      int read_var_id;
+    };
   };
   pattern_dimension_array_t dimensions;
 }pattern_type_t;

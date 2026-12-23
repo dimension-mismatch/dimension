@@ -49,6 +49,9 @@ void copy_type_identifier(type_identifier_t *new, type_identifier_t *type){
     case TYPE_ID_VECTOR:
       COPY_ARRAY(new, type, component_count, components, type_identifier)
       break;
+    case TYPE_ID_PARAM:
+      new->read_var_id = type->read_var_id;
+      break;
   }
 }
 void copy_type_entry(type_entry_t* new, type_entry_t* entry){
@@ -96,26 +99,26 @@ void copy_pattern_type(pattern_type_t* new, pattern_type_t* ptype){
   new->hash = ptype->hash;
   copy_pattern_dimension_array(&new->dimensions, &ptype->dimensions);
   
-  if(new->is_param){
-    
+  new->type = ptype->type;
+  switch(new->type){
+    case TYPE_ID_CALL:
+      new->type_id = ptype->type_id;
+      COPY_ARRAY(new, ptype, type_count, type_args, pattern_type)
+      COPY_ARRAY(new, ptype, exp_count, exp_args, pattern_value)
+      break;
+    case TYPE_ID_VECTOR:
+      COPY_ARRAY(new, ptype, component_count, components, pattern_type)
+      break;
+    case TYPE_ID_RAW_BITS:
+      new->size = malloc(sizeof(pattern_value_t));
+      copy_pattern_value(new->size, ptype->size);
+      break;
+    case TYPE_ID_PARAM:
+      new->is_param = ptype->is_param;
+      new->read_var_id = ptype->read_var_id;
+      break;
   }
-  else{
-    new->type = ptype->type;
-    switch(new->type){
-      case TYPE_ID_CALL:
-        new->type_id = ptype->type_id;
-        COPY_ARRAY(new, ptype, type_count, type_args, pattern_type)
-        COPY_ARRAY(new, ptype, exp_count, exp_args, pattern_value)
-        break;
-      case TYPE_ID_VECTOR:
-        COPY_ARRAY(new, ptype, component_count, components, pattern_type)
-        break;
-      case TYPE_ID_RAW_BITS:
-        new->size = malloc(sizeof(pattern_value_t));
-        copy_pattern_value(new->size, ptype->size);
-        break;
-    }
-  }
+  
 }
 
 void copy_pattern_variable(pattern_variable_t* new, pattern_variable_t* pvar){

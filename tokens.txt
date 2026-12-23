@@ -1,20 +1,24 @@
 
 type [j] is (a: [6]);
 
-a :: [8];
-
-fn -(q :: [8]) makes [8] does {
-
-};
-
-fn (v :: [j])@(f :: [Field]) makes [8] does {
+fn (v :: [j]).(f :: [Field]) makes [8] does {
 
 };
 #info
 
 q :: [j];
 
-q@a;
+q.a;
 
 #info
+
+
+fn thing(a ::: [t ::: [T]]) makes [8] does {
+  x ::: [(t)];
+  #context
+};
+
+
+
 #context
+

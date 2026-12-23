@@ -23,6 +23,9 @@ bool type_identifier_compare(type_identifier_t* a, type_identifier_t* b){
     if(a->type == TYPE_ID_RAW_BITS){
         return expression_compare(&a->size, &b->size);
     }
+    if(a->type == TYPE_ID_PARAM){
+        return a->read_var_id == b->read_var_id;
+    }
     if(a->type == TYPE_ID_VECTOR){
         if(a->component_count != b->component_count) return false;
         for(int i = 0; i < a->component_count; i++){
@@ -69,6 +72,18 @@ bool pattern_type_is_field(pattern_type_t* t){
     if(t->dimensions.dimension_count != 0) return false;
     if(t->type != TYPE_ID_CALL) return false;
     return t->type_id == FIELD_T;
+}
+
+bool type_identifier_is_type(type_identifier_t* t){
+    if(t->dimensions.dimension_count != 0) return false;
+    if(t->type != TYPE_ID_CALL) return false;
+    return t->type_id == TYPE_T;
+}
+
+bool pattern_type_is_type(pattern_type_t* t){
+    if(t->dimensions.dimension_count != 0) return false;
+    if(t->type != TYPE_ID_CALL) return false;
+    return t->type_id == TYPE_T;
 }
 
 bool expression_compare(expression_t* a, expression_t* b){
@@ -155,6 +170,10 @@ bool pattern_type_compare(pattern_type_t* a, pattern_type_t* b){
 
     if(a->type == TYPE_ID_RAW_BITS){
         return pattern_value_compare(a->size, b->size);
+    }
+    if(a->type == TYPE_ID_PARAM){
+        if(a->is_param != b->is_param) return false;
+        return a->is_param || a->read_var_id == b->read_var_id;
     }
     if(a->type == TYPE_ID_VECTOR){
         if(a->component_count != b->component_count) return false;

@@ -13,7 +13,8 @@ ir_value_t compute_type_identifier_base_size(type_identifier_t* typeid, program_
       return compile_expression(&typeid->size, program, context, var_table);
     }
     case TYPE_ID_VECTOR: {
-
+      //todo: compute vector sizes
+      return literal_ir_value(0);
     }
     case TYPE_ID_CALL : {
       type_declaration_t* typedec = type_lookup(context, typeid->type_id);
@@ -25,6 +26,10 @@ ir_value_t compute_type_identifier_base_size(type_identifier_t* typeid, program_
         args[i] = compile_expression(typeid->exp_args + i, program, context, var_table);
       }
       return program_call_fn_inline(program, &typedec->compute_size, args);
+    }
+    case TYPE_ID_PARAM: {
+      //This can't be done. Functions need to be recompiled for each possible value of the parameter type
+      return literal_ir_value(0);
     }
   }
 }

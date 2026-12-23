@@ -147,6 +147,11 @@ void print_type_identifier(type_identifier_t* type, context_t* context){
       printf("[");
       print_pattern_with_args(&def->match_pattern, type->exp_args,type->type_args, context);
       printf("]");
+      break;
+    }
+    case TYPE_ID_PARAM: {
+      int name = variable_lookup(context, type->read_var_id)->var_name;
+      printf("[" GREEN "%s" RESET_COLOR "]", symbol_table_lookup(&context->symbols, name));
     }
   }
 }
@@ -222,10 +227,6 @@ void print_pattern_dimension_array(pattern_dimension_array_t* array, context_t* 
 void print_pattern_type(pattern_type_t* ptype, context_t* context){
   if(!ptype) return;
   print_pattern_dimension_array(&ptype->dimensions, context);
-  if(ptype->is_param){
-    printf("[:::]");
-    return;
-  }
   switch(ptype->type){
     case TYPE_ID_RAW_BITS: {
       printf(CYAN "[" RESET_COLOR);
@@ -249,6 +250,17 @@ void print_pattern_type(pattern_type_t* ptype, context_t* context){
       print_pattern_with_pattern_args(&dec->match_pattern, ptype->exp_args, ptype->type_args, context);
       printf(CYAN "]" RESET_COLOR);
       break;
+    }
+    case TYPE_ID_PARAM: {
+      printf(CYAN "[" GREEN);
+      if(ptype->is_param){
+        printf("_");
+      }
+      else{
+        int name = variable_lookup(context, ptype->read_var_id)->var_name;
+        printf("%s", symbol_table_lookup(&context->symbols, name));
+      }
+      printf(CYAN "]" RESET_COLOR);
     }
   }
 }
